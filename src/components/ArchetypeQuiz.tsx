@@ -16,7 +16,6 @@ import {
 type ResolvedOption = {
   letter: QuizLetter;
   text: string;
-  artwork: ResolvedArtwork | null;
 };
 
 type ResolvedQuestion = {
@@ -160,25 +159,8 @@ export function ArchetypeQuiz({ questions, resultArt }: Props) {
             role="listitem"
             onClick={() => choose(option.letter)}
           >
-            {option.artwork ? (
-              <span className="quiz-option-art">
-                <WorkImage
-                  src={option.artwork.src}
-                  alt={option.artwork.alt}
-                  className="quiz-option-image"
-                  sizes="(max-width: 860px) 42vw, 11rem"
-                />
-              </span>
-            ) : null}
-            <span className="quiz-option-body">
-              <span className="quiz-option-letter">{option.letter}</span>
-              <span className="quiz-option-text">{option.text}</span>
-              {option.artwork ? (
-                <span className="quiz-option-caption">
-                  {option.artwork.caption}
-                </span>
-              ) : null}
-            </span>
+            <span className="quiz-option-letter">{option.letter}</span>
+            <span className="quiz-option-text">{option.text}</span>
           </button>
         ))}
       </div>

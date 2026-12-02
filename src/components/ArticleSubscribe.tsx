@@ -99,7 +99,7 @@ export function ArticleSubscribe({
               {status === "loading" ? "..." : copy.button}
             </button>
           </div>
-          <p className="nav-substack-legal">{copy.consent}</p>
+          <p className="article-subscribe-legal">{copy.consent}</p>
           {status === "error" && message ? (
             <p
               role="alert"

@@ -64,7 +64,6 @@ export default async function ArchetypePage() {
     options: question.options.map((option) => ({
       letter: option.letter,
       text: option.text,
-      artwork: resolveQuizArtwork(content.works, option.artwork),
     })),
   }));
 

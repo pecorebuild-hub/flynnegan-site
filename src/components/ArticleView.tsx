@@ -30,6 +30,15 @@ export function ArticleView({ article }: { article: SiteArticle }) {
   const otherLocale: ArticleLocale = locale === "fr" ? "en" : "fr";
   const otherHref = articleHref(article.slug, otherLocale);
 
+  let lastProseIndex = -1;
+  for (let i = article.blocks.length - 1; i >= 0; i -= 1) {
+    const type = article.blocks[i].type;
+    if (type === "p" || type === "cta") {
+      lastProseIndex = i;
+      break;
+    }
+  }
+
   return (
     <article className="page-prose article-prose" lang={locale}>
       <header className="article-header">
@@ -43,41 +52,54 @@ export function ArticleView({ article }: { article: SiteArticle }) {
         <h1 className="page-heading">{article.headline}</h1>
       </header>
 
+      <aside className="article-summary">
+        <p className="article-summary-label">
+          {locale === "fr" ? "Résumé" : "Summary"}
+        </p>
+        <p className="article-summary-text">{article.metaDescription}</p>
+      </aside>
+
       {article.blocks.map((block, index) => {
+        const closing = index === lastProseIndex ? "article-closing" : undefined;
+
         if (block.type === "h2") {
           return <h2 key={index}>{block.text}</h2>;
         }
         if (block.type === "p") {
-          return <p key={index}>{block.text}</p>;
+          return (
+            <p key={index} className={closing}>
+              {block.text}
+            </p>
+          );
         }
         if (block.type === "bullets") {
           return (
             <ul key={index} className="article-bullets">
               {block.items.map((item) => (
                 <li key={item.lead}>
-                  <strong>
+                  <strong className="article-bullet-lead">
                     {item.lead}
                     {locale === "fr" ? " :" : ":"}
                   </strong>{" "}
-                  {item.text}
+                  <span className="article-bullet-text">{item.text}</span>
                 </li>
               ))}
             </ul>
           );
         }
         return (
-          <p key={index} className="article-cta">
+          <p key={index} className={["article-cta", closing].filter(Boolean).join(" ")}>
             {linkifyStudio(block.text)}
           </p>
         );
       })}
 
-      <hr className="rule" />
-
-      <ArticleSubscribe
-        source={`article:${locale}:${article.slug}`}
-        locale={locale}
-      />
+      <section className="article-subscribe-panel" aria-label="Stay In Touch">
+        <ArticleSubscribe
+          source={`article:${locale}:${article.slug}`}
+          locale={locale}
+        />
+      </section>
 
       <nav
         className="article-related"
