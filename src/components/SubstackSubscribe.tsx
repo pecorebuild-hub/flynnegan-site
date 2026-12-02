@@ -89,6 +89,10 @@ export function SubstackSubscribe() {
               {status === "loading" ? "..." : "Subscribe"}
             </button>
           </div>
+          <p className="nav-substack-legal">
+            By subscribing, you consent to receive occasional email updates from
+            Flynn Egan.
+          </p>
           {status === "error" && message ? (
             <p
               role="alert"

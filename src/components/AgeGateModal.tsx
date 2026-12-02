@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
+import { isArticlePath } from "@/lib/articles";
 
 const VERIFIED_KEY = "age_verified_18";
 const VERIFIED_UNTIL_KEY = "age_verified_until";
@@ -59,10 +60,12 @@ export default function AgeGateModal() {
   const emailInputRef = useRef<HTMLInputElement>(null);
   const pathname = usePathname();
 
-  const isAdminRoute =
-    pathname?.startsWith("/admin") || pathname?.startsWith("/api");
+  const isExemptRoute =
+    pathname?.startsWith("/admin") ||
+    pathname?.startsWith("/api") ||
+    isArticlePath(pathname);
 
-  const isOpen = !isVerifiedInStorage && !dismissed && !isAdminRoute;
+  const isOpen = !isVerifiedInStorage && !dismissed && !isExemptRoute;
 
   // Lock body scroll while open
   useEffect(() => {
@@ -178,6 +181,10 @@ export default function AgeGateModal() {
               {status === "loading" ? "Entering..." : "Enter & Stay in touch"}
             </button>
           </div>
+          <p className="text-[10px] text-neutral-500 leading-relaxed text-left sm:text-center">
+            By subscribing, you consent to receive occasional email updates from
+            Flynn Egan.
+          </p>
           {status === "error" && (
             <span className="text-xs text-red-400" role="alert">
               {errorMessage || "Something went wrong."} Try simple enter below.

@@ -22,6 +22,10 @@ const reserved = new Set([
   "contact",
   "preview",
   "work",
+  "decadence",
+  "rituals",
+  "muse-portraits",
+  "philosophy-of-submission",
 ]);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

@@ -37,12 +37,19 @@ export function buildPageMetadata({
   path = "/",
   images,
   noIndex = false,
+  keywords,
+  absoluteTitle = false,
+  type = "website",
 }: {
   title?: string;
   description?: string;
   path?: string;
   images?: string[];
   noIndex?: boolean;
+  keywords?: string[];
+  /** Use exact title string without the root layout "%s | Flynn Egan" template. */
+  absoluteTitle?: boolean;
+  type?: "website" | "article";
 }): Metadata {
   const pageTitle = title || SITE_NAME;
   const desc = description || SITE_DESCRIPTION;
@@ -50,15 +57,20 @@ export function buildPageMetadata({
   const ogImages = (images?.length ? images : []).map((src) => ({
     url: absoluteUrl(src),
   }));
+  const mergedKeywords = Array.from(
+    new Set([...(keywords || []), ...SITE_KEYWORDS]),
+  );
 
   return {
     title: title
-      ? pageTitle
+      ? absoluteTitle
+        ? { absolute: pageTitle }
+        : pageTitle
       : {
           absolute: SITE_NAME,
         },
     description: desc,
-    keywords: SITE_KEYWORDS,
+    keywords: mergedKeywords,
     authors: [{ name: "Flynn Egan", url: SITE_URL }],
     creator: "Flynn Egan",
     publisher: "Flynn Egan",
@@ -67,7 +79,7 @@ export function buildPageMetadata({
       ? { index: false, follow: false }
       : { index: true, follow: true },
     openGraph: {
-      type: "website",
+      type,
       locale: "en_US",
       url,
       siteName: SITE_NAME,
@@ -122,6 +134,70 @@ export function websiteJsonLd() {
       name: "Flynn Egan",
     },
     inLanguage: "en",
+  };
+}
+
+export function articleJsonLd(article: {
+  slug: string;
+  headline: string;
+  metaDescription: string;
+  keywords: string[];
+  datePublished: string;
+  dateModified: string;
+}) {
+  const url = absoluteUrl(`/${article.slug}`);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.headline,
+    description: article.metaDescription,
+    keywords: article.keywords.join(", "),
+    inLanguage: "en-US",
+    isAccessibleForFree: true,
+    datePublished: article.datePublished,
+    dateModified: article.dateModified,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": url,
+    },
+    author: {
+      "@type": "Person",
+      name: "Flynn Egan",
+      url: SITE_URL,
+    },
+    publisher: {
+      "@type": "Person",
+      name: "Flynn Egan",
+      url: SITE_URL,
+    },
+    about: article.keywords.map((name) => ({
+      "@type": "Thing",
+      name,
+    })),
+  };
+}
+
+export function articleBreadcrumbJsonLd(article: {
+  slug: string;
+  headline: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: SITE_URL,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: article.headline,
+        item: absoluteUrl(`/${article.slug}`),
+      },
+    ],
   };
 }
 

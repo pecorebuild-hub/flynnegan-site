@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { listArticles } from "@/lib/articles";
 import { getNavSections, readContent } from "@/lib/content/store";
 import { SITE_URL } from "@/lib/seo";
 
@@ -23,6 +24,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: path === "" ? 1 : 0.7,
   }));
 
+  const articleRoutes: MetadataRoute.Sitemap = listArticles().map((article) => ({
+    url: `${SITE_URL}/${article.slug}`,
+    lastModified: new Date(article.dateModified),
+    changeFrequency: "monthly",
+    priority: 0.85,
+  }));
+
   const sectionRoutes: MetadataRoute.Sitemap = sections.map((section) => ({
     url: `${SITE_URL}/${section.slug}`,
     lastModified: new Date(),
@@ -39,5 +47,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     }));
 
-  return [...staticRoutes, ...sectionRoutes, ...workRoutes];
+  return [...staticRoutes, ...articleRoutes, ...sectionRoutes, ...workRoutes];
 }

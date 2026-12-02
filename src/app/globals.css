@@ -938,6 +938,75 @@ button:active {
   margin-top: 2rem;
 }
 
+.article-header {
+  margin-bottom: 1.75rem;
+}
+
+.article-kicker {
+  margin: 0 0 0.65rem;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.article-prose .page-heading {
+  margin-bottom: 1.25rem;
+}
+
+.article-bullets {
+  margin: 0 0 1.35rem;
+  padding-left: 1.2rem;
+}
+
+.article-bullets li {
+  margin-bottom: 0.75rem;
+}
+
+.article-cta {
+  color: var(--soft) !important;
+}
+
+.article-subscribe {
+  margin: 0 0 2.5rem;
+  max-width: 24rem;
+}
+
+.article-subscribe-label {
+  margin: 0 0 0.55rem;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 420;
+}
+
+.article-related {
+  margin-top: 0.5rem;
+}
+
+.article-related-label {
+  margin: 0 0 0.55rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.article-related ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-related li {
+  margin: 0 0 0.45rem;
+}
+
+.article-related a {
+  color: var(--soft);
+}
+
 @media (max-width: 860px) {
   .site-shell {
     grid-template-columns: 1fr;
