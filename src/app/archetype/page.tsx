@@ -78,6 +78,7 @@ export default async function ArchetypePage() {
   return (
     <SiteShell
       sections={sections}
+      activeSection="bdsm-practice/quizzes"
       brandTitle={site.title}
       tagline={site.tagline}
     >

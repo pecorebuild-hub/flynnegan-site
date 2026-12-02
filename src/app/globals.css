@@ -166,6 +166,76 @@ button:active {
   margin-top: 1.5rem;
 }
 
+.nav-practice {
+  margin-top: 1.5rem;
+}
+
+.nav-practice .nav-label {
+  text-decoration: none;
+}
+
+.nav-practice a.nav-label.active {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.practice-hub-nav {
+  margin: 0 0 2rem;
+}
+
+.practice-hub-nav ul,
+.practice-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.practice-hub-nav li + li,
+.practice-list li + li {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.practice-hub-nav a,
+.practice-list-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.practice-hub-nav a:hover .practice-list-title,
+.practice-list-link:hover .practice-list-title,
+.practice-hub-nav a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.practice-hub-nav span,
+.practice-list-desc {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.practice-list-meta {
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.practice-list-title {
+  color: var(--soft);
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
 .nav-substack {
   margin-top: auto;
   width: 100%;

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SubstackSubscribe } from "@/components/SubstackSubscribe";
+import { PRACTICE_BASE, PRACTICE_NAV } from "@/lib/practice";
 import type { SiteSection } from "@/lib/types";
 import { splitBrandTitle } from "@/lib/types";
 
@@ -18,7 +19,6 @@ export function SideNav({
 }: Props) {
   const selectedCount = sections.length;
   const { line1, line2 } = splitBrandTitle(brandTitle);
-
   return (
     <aside className="site-nav">
       <div>
@@ -45,6 +45,7 @@ export function SideNav({
             Contact me
           </Link>
         </div>
+
         <div className="nav-selected">
           <span className="nav-label">Selected</span>
           <br />
@@ -65,6 +66,33 @@ export function SideNav({
           >
             [{selectedCount + 1}] Commissions
           </Link>
+        </div>
+
+        <div className="nav-practice">
+          <Link
+            href={PRACTICE_BASE}
+            className={
+              activeSection === "bdsm-practice" ? "active nav-label" : "nav-label"
+            }
+          >
+            BDSM Practice
+          </Link>
+          <br />
+          {PRACTICE_NAV.map((item, index) => (
+            <span key={item.id}>
+              <Link
+                href={item.href}
+                className={
+                  activeSection === `bdsm-practice/${item.id}`
+                    ? "active"
+                    : undefined
+                }
+              >
+                [{index + 1}] {item.label}
+              </Link>
+              <br />
+            </span>
+          ))}
         </div>
       </nav>
 

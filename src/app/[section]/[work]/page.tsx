@@ -29,6 +29,7 @@ const reserved = new Set([
   "philosophy-of-submission",
   "fr",
   "archetype",
+  "bdsm-practice",
 ]);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
