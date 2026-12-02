@@ -1,18 +1,11 @@
 import type { Metadata } from "next";
 import { ArticlePage } from "@/components/ArticlePage";
-import { ARTICLES } from "@/lib/articles";
-import { buildPageMetadata } from "@/lib/seo";
+import { ARTICLES_EN } from "@/lib/articles";
+import { buildArticleMetadata } from "@/lib/seo";
 
-const article = ARTICLES["muse-portraits"];
+const article = ARTICLES_EN["muse-portraits"];
 
-export const metadata: Metadata = buildPageMetadata({
-  title: article.metaTitle,
-  description: article.metaDescription,
-  path: `/${article.slug}`,
-  keywords: article.keywords,
-  absoluteTitle: true,
-  type: "article",
-});
+export const metadata: Metadata = buildArticleMetadata(article);
 
 export default function MusePortraitsPage() {
   return <ArticlePage article={article} />;

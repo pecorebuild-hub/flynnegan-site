@@ -24,10 +24,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: path === "" ? 1 : 0.7,
   }));
 
-  const articleRoutes: MetadataRoute.Sitemap = listArticles().map((article) => ({
-    url: `${SITE_URL}/${article.slug}`,
+  const articleRoutes: MetadataRoute.Sitemap = [
+    ...listArticles("en"),
+    ...listArticles("fr"),
+  ].map((article) => ({
+    url:
+      article.locale === "fr"
+        ? `${SITE_URL}/fr/${article.slug}`
+        : `${SITE_URL}/${article.slug}`,
     lastModified: new Date(article.dateModified),
-    changeFrequency: "monthly",
+    changeFrequency: "monthly" as const,
     priority: 0.85,
   }));
 

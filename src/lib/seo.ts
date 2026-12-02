@@ -40,6 +40,8 @@ export function buildPageMetadata({
   keywords,
   absoluteTitle = false,
   type = "website",
+  locale = "en_US",
+  languages,
 }: {
   title?: string;
   description?: string;
@@ -50,6 +52,9 @@ export function buildPageMetadata({
   /** Use exact title string without the root layout "%s | Flynn Egan" template. */
   absoluteTitle?: boolean;
   type?: "website" | "article";
+  locale?: "en_US" | "fr_FR";
+  /** hreflang map, e.g. { en: "/decadence", fr: "/fr/decadence" } */
+  languages?: Record<string, string>;
 }): Metadata {
   const pageTitle = title || SITE_NAME;
   const desc = description || SITE_DESCRIPTION;
@@ -60,6 +65,14 @@ export function buildPageMetadata({
   const mergedKeywords = Array.from(
     new Set([...(keywords || []), ...SITE_KEYWORDS]),
   );
+  const languageAlternates = languages
+    ? Object.fromEntries(
+        Object.entries(languages).map(([lang, href]) => [
+          lang,
+          absoluteUrl(href),
+        ]),
+      )
+    : undefined;
 
   return {
     title: title
@@ -74,18 +87,28 @@ export function buildPageMetadata({
     authors: [{ name: "Flynn Egan", url: SITE_URL }],
     creator: "Flynn Egan",
     publisher: "Flynn Egan",
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      ...(languageAlternates ? { languages: languageAlternates } : {}),
+    },
     robots: noIndex
       ? { index: false, follow: false }
       : { index: true, follow: true },
     openGraph: {
       type,
-      locale: "en_US",
+      locale,
       url,
       siteName: SITE_NAME,
       title: pageTitle,
       description: desc,
       ...(ogImages.length ? { images: ogImages } : {}),
+      ...(languageAlternates
+        ? {
+            alternateLocale: Object.keys(languageAlternates).filter(
+              (lang) => lang !== "x-default" && lang !== locale.slice(0, 2),
+            ),
+          }
+        : {}),
     },
     twitter: {
       card: ogImages.length ? "summary_large_image" : "summary",
@@ -94,6 +117,31 @@ export function buildPageMetadata({
       ...(ogImages.length ? { images: ogImages.map((i) => i.url) } : {}),
     },
   };
+}
+
+export function buildArticleMetadata(article: {
+  slug: string;
+  locale: "en" | "fr";
+  metaTitle: string;
+  metaDescription: string;
+  keywords: string[];
+}): Metadata {
+  const path =
+    article.locale === "fr" ? `/fr/${article.slug}` : `/${article.slug}`;
+  return buildPageMetadata({
+    title: article.metaTitle,
+    description: article.metaDescription,
+    path,
+    keywords: article.keywords,
+    absoluteTitle: true,
+    type: "article",
+    locale: article.locale === "fr" ? "fr_FR" : "en_US",
+    languages: {
+      en: `/${article.slug}`,
+      fr: `/fr/${article.slug}`,
+      "x-default": `/${article.slug}`,
+    },
+  });
 }
 
 export function personJsonLd() {
@@ -139,20 +187,23 @@ export function websiteJsonLd() {
 
 export function articleJsonLd(article: {
   slug: string;
+  locale?: "en" | "fr";
   headline: string;
   metaDescription: string;
   keywords: string[];
   datePublished: string;
   dateModified: string;
 }) {
-  const url = absoluteUrl(`/${article.slug}`);
+  const locale = article.locale || "en";
+  const path = locale === "fr" ? `/fr/${article.slug}` : `/${article.slug}`;
+  const url = absoluteUrl(path);
   return {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: article.headline,
     description: article.metaDescription,
     keywords: article.keywords.join(", "),
-    inLanguage: "en-US",
+    inLanguage: locale === "fr" ? "fr-FR" : "en-US",
     isAccessibleForFree: true,
     datePublished: article.datePublished,
     dateModified: article.dateModified,
@@ -160,6 +211,7 @@ export function articleJsonLd(article: {
       "@type": "WebPage",
       "@id": url,
     },
+    url,
     author: {
       "@type": "Person",
       name: "Flynn Egan",
@@ -179,8 +231,11 @@ export function articleJsonLd(article: {
 
 export function articleBreadcrumbJsonLd(article: {
   slug: string;
+  locale?: "en" | "fr";
   headline: string;
 }) {
+  const locale = article.locale || "en";
+  const path = locale === "fr" ? `/fr/${article.slug}` : `/${article.slug}`;
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -188,14 +243,14 @@ export function articleBreadcrumbJsonLd(article: {
       {
         "@type": "ListItem",
         position: 1,
-        name: "Home",
+        name: locale === "fr" ? "Accueil" : "Home",
         item: SITE_URL,
       },
       {
         "@type": "ListItem",
         position: 2,
         name: article.headline,
-        item: absoluteUrl(`/${article.slug}`),
+        item: absoluteUrl(path),
       },
     ],
   };
