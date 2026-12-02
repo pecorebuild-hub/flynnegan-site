@@ -17,11 +17,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/information",
     "/contact",
     "/commissions",
+    "/archetype",
+    "/bdsm-practice",
+    "/bdsm-practice/articles",
+    "/bdsm-practice/quizzes",
+    "/bdsm-practice/guides",
   ].map((path) => ({
     url: `${SITE_URL}${path || "/"}`,
     lastModified: new Date(),
     changeFrequency: path === "" ? "weekly" : "monthly",
-    priority: path === "" ? 1 : 0.7,
+    priority:
+      path === ""
+        ? 1
+        : path === "/archetype" || path.startsWith("/bdsm-practice")
+          ? 0.9
+          : 0.7,
   }));
 
   const articleRoutes: MetadataRoute.Sitemap = [

@@ -166,6 +166,76 @@ button:active {
   margin-top: 1.5rem;
 }
 
+.nav-practice {
+  margin-top: 1.5rem;
+}
+
+.nav-practice .nav-label {
+  text-decoration: none;
+}
+
+.nav-practice a.nav-label.active {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.practice-hub-nav {
+  margin: 0 0 2rem;
+}
+
+.practice-hub-nav ul,
+.practice-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.practice-hub-nav li + li,
+.practice-list li + li {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.practice-hub-nav a,
+.practice-list-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.practice-hub-nav a:hover .practice-list-title,
+.practice-list-link:hover .practice-list-title,
+.practice-hub-nav a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.practice-hub-nav span,
+.practice-list-desc {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.practice-list-meta {
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.practice-list-title {
+  color: var(--soft);
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
 .nav-substack {
   margin-top: auto;
   width: 100%;
@@ -1005,6 +1075,153 @@ button:active {
 
 .article-related a {
   color: var(--soft);
+}
+
+.quiz-start,
+.quiz-retake,
+.quiz-back {
+  margin: 0.5rem 0 0;
+  padding: 0.7rem 1.1rem;
+  border: 0;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 520;
+  cursor: pointer;
+}
+
+.quiz-back,
+.quiz-retake {
+  background: transparent;
+  color: var(--soft);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  margin-top: 1.5rem;
+}
+
+.quiz-progress {
+  margin: 0 0 0.85rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.quiz-question {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: 520;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  margin: 0 0 1.35rem;
+}
+
+.quiz-options {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.quiz-option {
+  display: grid;
+  grid-template-columns: minmax(5.5rem, 7.5rem) 1fr;
+  gap: 0.85rem;
+  align-items: stretch;
+  width: 100%;
+  margin: 0;
+  padding: 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.03);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.quiz-option:hover,
+.quiz-option:focus-visible {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.06);
+  outline: none;
+}
+
+.quiz-option-art {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background: #0d0d0d;
+}
+
+.quiz-option-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.quiz-option-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.15rem 0.2rem 0.15rem 0;
+}
+
+.quiz-option-letter {
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.quiz-option-text {
+  color: var(--soft);
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+
+.quiz-option-caption {
+  margin-top: auto;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.quiz-result-figure {
+  margin: 0 0 1.5rem;
+}
+
+.quiz-result-image {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.quiz-result-figure figcaption {
+  margin-top: 0.55rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.quiz-result-links {
+  margin-top: -0.35rem;
+}
+
+.quiz-result-note {
+  margin-top: 1.25rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+@media (max-width: 640px) {
+  .quiz-option {
+    grid-template-columns: 5.25rem 1fr;
+    gap: 0.65rem;
+    padding: 0.5rem;
+  }
+
+  .quiz-option-text {
+    font-size: 0.92rem;
+  }
 }
 
 @media (max-width: 860px) {

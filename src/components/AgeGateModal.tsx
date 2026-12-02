@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { isArticlePath } from "@/lib/articles";
+import { isGateExemptPath } from "@/lib/public-paths";
 
 const VERIFIED_KEY = "age_verified_18";
 const VERIFIED_UNTIL_KEY = "age_verified_until";
@@ -60,12 +60,8 @@ export default function AgeGateModal() {
   const emailInputRef = useRef<HTMLInputElement>(null);
   const pathname = usePathname();
 
-  const isExemptRoute =
-    pathname?.startsWith("/admin") ||
-    pathname?.startsWith("/api") ||
-    isArticlePath(pathname);
-
-  const isOpen = !isVerifiedInStorage && !dismissed && !isExemptRoute;
+  const isOpen =
+    !isVerifiedInStorage && !dismissed && !isGateExemptPath(pathname);
 
   // Lock body scroll while open
   useEffect(() => {

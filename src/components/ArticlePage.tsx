@@ -3,6 +3,7 @@ import { ArticleView } from "@/components/ArticleView";
 import { SiteShell } from "@/components/SiteShell";
 import type { SiteArticle } from "@/lib/articles";
 import { getNavSections, getSiteMeta } from "@/lib/content/store";
+import { practiceActiveSection } from "@/lib/practice";
 import { articleBreadcrumbJsonLd, articleJsonLd } from "@/lib/seo";
 
 export async function ArticlePage({ article }: { article: SiteArticle }) {
@@ -11,6 +12,7 @@ export async function ArticlePage({ article }: { article: SiteArticle }) {
   return (
     <SiteShell
       sections={sections}
+      activeSection={practiceActiveSection(article.slug)}
       brandTitle={site.title}
       tagline={site.tagline}
     >
