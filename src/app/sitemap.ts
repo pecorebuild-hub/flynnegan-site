@@ -17,11 +17,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/information",
     "/contact",
     "/commissions",
+    "/archetype",
   ].map((path) => ({
     url: `${SITE_URL}${path || "/"}`,
     lastModified: new Date(),
-    changeFrequency: path === "" ? "weekly" : "monthly",
-    priority: path === "" ? 1 : 0.7,
+    changeFrequency: path === "" ? "weekly" : path === "/archetype" ? "monthly" : "monthly",
+    priority: path === "" ? 1 : path === "/archetype" ? 0.9 : 0.7,
   }));
 
   const articleRoutes: MetadataRoute.Sitemap = [
