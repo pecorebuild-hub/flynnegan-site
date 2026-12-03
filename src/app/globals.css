@@ -1343,3 +1343,57 @@ button:active {
     max-width: 100%;
   }
 }
+
+
+.guide-products-section {
+  max-width: 720px;
+  margin-top: 2.75rem;
+  display: grid;
+  gap: 2.25rem;
+}
+
+.guide-product-card {
+  display: grid;
+  grid-template-columns: minmax(140px, 210px) 1fr;
+  gap: 1.5rem;
+  align-items: start;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.guide-product-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.guide-product-title {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.guide-product-desc p {
+  margin: 0 0 0.75rem;
+  color: var(--soft);
+  line-height: 1.6;
+}
+
+.guide-product-list {
+  margin: 0.35rem 0 1rem;
+  padding-left: 1.2rem;
+  color: var(--soft);
+  line-height: 1.6;
+}
+
+.guide-product-list li + li {
+  margin-top: 0.35rem;
+}
+
+@media (max-width: 640px) {
+  .guide-product-card {
+    grid-template-columns: 1fr;
+  }
+}

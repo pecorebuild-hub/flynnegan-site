@@ -54,9 +54,26 @@ export type SiteSubscriber = {
   createdAt: string;
 };
 
+export type GuideProduct = {
+  id: string;
+  title: string;
+  coverImage: string;
+  description: string;
+  price: string;
+  isFree: boolean;
+  actionType: "link" | "file";
+  buyUrl?: string;
+  fileUrl?: string;
+  fileName?: string;
+  buttonLabel?: string;
+  published: boolean;
+  order: number;
+};
+
 export type SiteContent = {
   sections: SiteSection[];
   works: SiteWork[];
+  guides?: GuideProduct[];
   site: {
     title: string;
     tagline: string;

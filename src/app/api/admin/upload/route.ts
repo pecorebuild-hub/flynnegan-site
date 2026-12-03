@@ -78,6 +78,11 @@ export async function POST(request: Request) {
             "image/avif",
             "image/heic",
             "image/heif",
+            "application/pdf",
+            "application/epub+zip",
+            "application/zip",
+            "text/plain",
+            "application/octet-stream",
           ],
           addRandomSuffix: true,
           maximumSizeInBytes: 100 * 1024 * 1024, // 100 MB

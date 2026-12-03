@@ -5,7 +5,13 @@ import {
   readDbDocument,
   writeDbDocument,
 } from "@/lib/content/db-document";
-import type { SiteContent, SiteSection, SiteWork, SiteWorkImage } from "../types";
+import type {
+  GuideProduct,
+  SiteContent,
+  SiteSection,
+  SiteWork,
+  SiteWorkImage,
+} from "../types";
 import { slugify } from "../slug";
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -766,4 +772,55 @@ export async function createWorksBatch(input: {
 
   await writeContent(content);
   return created;
+}
+
+export async function getGuides(): Promise<GuideProduct[]> {
+  const content = await readContent();
+  return [...(content.guides ?? [])].sort((a, b) => a.order - b.order);
+}
+
+export async function getPublishedGuides(): Promise<GuideProduct[]> {
+  const guides = await getGuides();
+  return guides.filter((g) => g.published);
+}
+
+export type GuideInput = Omit<GuideProduct, "id" | "order"> & {
+  order?: number;
+};
+
+export async function createGuide(input: GuideInput): Promise<GuideProduct> {
+  const content = await readContent();
+  const guides = content.guides ?? [];
+  const guide: GuideProduct = {
+    ...input,
+    id: `guide-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    order: input.order ?? guides.length + 1,
+  };
+  content.guides = [...guides, guide];
+  await writeContent(content);
+  return guide;
+}
+
+export async function updateGuide(
+  id: string,
+  patch: Partial<GuideInput>,
+): Promise<GuideProduct | null> {
+  const content = await readContent();
+  const guides = content.guides ?? [];
+  const idx = guides.findIndex((g) => g.id === id);
+  if (idx === -1) return null;
+  const updated: GuideProduct = { ...guides[idx], ...patch, id };
+  content.guides = guides.map((g, i) => (i === idx ? updated : g));
+  await writeContent(content);
+  return updated;
+}
+
+export async function deleteGuide(id: string): Promise<boolean> {
+  const content = await readContent();
+  const guides = content.guides ?? [];
+  const next = guides.filter((g) => g.id !== id);
+  if (next.length === guides.length) return false;
+  content.guides = next;
+  await writeContent(content);
+  return true;
 }

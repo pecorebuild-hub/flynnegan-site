@@ -44,6 +44,9 @@ export default async function AdminDashboardPage() {
           <Link className="admin-btn secondary" href="/admin/works/batch">
             Batch add
           </Link>
+          <Link className="admin-btn secondary" href="/admin/guides">
+            Guides
+          </Link>
           <Link className="admin-btn secondary" href="/preview/fonts">
             Font previews
           </Link>
