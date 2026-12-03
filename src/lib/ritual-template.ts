@@ -632,9 +632,9 @@ ${safeJson}
       titleEl.textContent = cfg.title;
       document.getElementById("footer-website").href = cfg.links.website || "https://gayart.studio";
       document.getElementById("footer-fetlife").href = cfg.links.fetlife || "https://fetlife.com/Maitre_Flynn";
-      document.getElementById("side-quiz").href = cfg.links.quizUrl || "https://www.gayart.studio/archetype";
-      document.getElementById("side-wheel").href = cfg.links.taskWheelUrl || "#";
-      document.getElementById("side-donate").href = cfg.links.donateUrl || "https://throne.com/flynnegan";
+      document.getElementById("side-quiz").href = cfg.links.quiz || cfg.links.quizUrl || "https://www.gayart.studio/archetype";
+      document.getElementById("side-wheel").href = cfg.links.taskWheel || cfg.links.taskWheelUrl || "#";
+      document.getElementById("side-donate").href = cfg.links.donate || cfg.links.donateUrl || "https://throne.com/flynnegan";
 
       const qrBtn = document.getElementById("qr-trigger");
       if (cfg.links.fetlifeQr) {
@@ -684,10 +684,9 @@ ${safeJson}
       ]).map((r) => "<li>" + r + "</li>").join("");
 
       const bgClass = cfg.aboutBackground ? "about-card has-bg" : "about-card";
-      const bgStyle = cfg.aboutBackground ? ' style="background-image:url(\'' + cfg.aboutBackground + '\')"' : "";
 
       aboutPanel.innerHTML =
-        '<div class="' + bgClass + '"' + bgStyle + ">" +
+        '<div class="' + bgClass + '" id="about-card-el">' +
         '  <div class="about-inner">' +
         (cfg.subtitle ? '<p class="about-subtitle">' + cfg.subtitle + "</p>" : "") +
         (cfg.aboutIntro ? '<p class="about-intro">' + cfg.aboutIntro + "</p>" : "") +
@@ -698,6 +697,9 @@ ${safeJson}
         "  </div>" +
         "</div>";
       workspace.appendChild(aboutPanel);
+      if (cfg.aboutBackground) {
+        aboutPanel.querySelector("#about-card-el").style.backgroundImage = 'url("' + cfg.aboutBackground + '")';
+      }
       aboutPanel.querySelector("#proceed-btn").addEventListener("click", () => activateTab(firstCardTab));
 
       // 2..N Card Panels
