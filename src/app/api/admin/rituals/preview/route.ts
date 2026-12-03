@@ -36,9 +36,9 @@ export async function GET() {
       website: "https://gayart.studio",
       fetlife: "https://fetlife.com/Maitre_Flynn",
       fetlifeQr: "/assets/fetlife-qr.jpg",
-      quizUrl: "https://www.gayart.studio/archetype",
-      taskWheelUrl: "#",
-      donateUrl: "https://throne.com/flynnegan",
+      quiz: "https://www.gayart.studio/archetype",
+      taskWheel: "#",
+      donate: "https://throne.com/flynnegan",
     },
   });
 

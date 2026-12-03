@@ -1,3 +1,6 @@
+import fs from "fs";
+import path from "path";
+
 export type RitualCardConfig = {
   tabName: string;
   image: string;
@@ -17,8 +20,8 @@ export type RitualKitItemConfig = {
 export type RitualConfig = {
   title: string;
   subtitle?: string;
-  aboutBackground?: string;
   aboutIntro?: string;
+  aboutBackground?: string;
   affirmation?: string;
   safetyRules?: string[];
   cards: RitualCardConfig[];
@@ -29,14 +32,42 @@ export type RitualConfig = {
     website: string;
     fetlife: string;
     fetlifeQr?: string;
-    quizUrl?: string;
-    taskWheelUrl?: string;
-    donateUrl?: string;
+    quiz?: string;
+    taskWheel?: string;
+    donate?: string;
   };
 };
 
+function getEmbeddedQrDataUrl(): string | null {
+  try {
+    const qrPath = path.join(process.cwd(), "public", "assets", "fetlife-qr.jpg");
+    if (fs.existsSync(qrPath)) {
+      const b64 = fs.readFileSync(qrPath).toString("base64");
+      return `data:image/jpeg;base64,${b64}`;
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
 export function buildRitualHtml(config: RitualConfig): string {
-  const safeJson = JSON.stringify(config, null, 2).replace(/<\//g, "<\\/");
+  const embeddedQr = getEmbeddedQrDataUrl();
+  const resolvedLinks = {
+    ...config.links,
+    fetlifeQr:
+      (!config.links.fetlifeQr || config.links.fetlifeQr === "/assets/fetlife-qr.jpg") &&
+      embeddedQr
+        ? embeddedQr
+        : config.links.fetlifeQr || "https://www.gayart.studio/assets/fetlife-qr.jpg",
+  };
+
+  const resolvedConfig: RitualConfig = {
+    ...config,
+    links: resolvedLinks,
+  };
+
+  const safeJson = JSON.stringify(resolvedConfig, null, 2).replace(/<\//g, "<\\/");
   const safeTitle = config.title.replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
   return `<!DOCTYPE html>
@@ -47,7 +78,7 @@ export function buildRitualHtml(config: RitualConfig): string {
   <title>${safeTitle}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #050507;
@@ -67,7 +98,7 @@ export function buildRitualHtml(config: RitualConfig): string {
     html, body {
       margin: 0;
       padding: 0;
-      height: 100%;
+      min-height: 100%;
       background: var(--bg);
       color: var(--text);
       font-family: "Georgia", "Times New Roman", serif;
@@ -76,16 +107,48 @@ export function buildRitualHtml(config: RitualConfig): string {
     }
 
     body {
+      position: relative;
       display: flex;
       flex-direction: column;
       min-height: 100dvh;
+    }
+
+    /* Full-page background layer for About */
+    .page-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .page-bg.visible {
+      opacity: 1;
+    }
+
+    .page-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(5, 5, 7, 0.72) 0%, rgba(5, 5, 7, 0.88) 100%);
+    }
+
+    .sanctuary-header,
+    .sanctuary-body,
+    .sanctuary-footer {
+      position: relative;
+      z-index: 1;
     }
 
     /* Header */
     .sanctuary-header {
       border-bottom: 1px solid var(--hairline);
       padding: 1rem 1.5rem 0.75rem;
-      background: rgba(5, 5, 7, 0.94);
+      background: rgba(5, 5, 7, 0.92);
+      backdrop-filter: blur(8px);
       position: sticky;
       top: 0;
       z-index: 20;
@@ -94,9 +157,9 @@ export function buildRitualHtml(config: RitualConfig): string {
     .ritual-title {
       margin: 0 0 0.75rem;
       font-family: var(--font-display);
-      font-size: clamp(1.05rem, 1.8vw, 1.3rem);
-      font-weight: 500;
-      letter-spacing: 0.12em;
+      font-size: clamp(1.15rem, 2vw, 1.45rem);
+      font-weight: 600;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--text-bright);
     }
@@ -104,7 +167,7 @@ export function buildRitualHtml(config: RitualConfig): string {
     .tabs-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.4rem 0.65rem;
+      gap: 0.45rem 0.65rem;
     }
 
     .tab-btn {
@@ -112,11 +175,12 @@ export function buildRitualHtml(config: RitualConfig): string {
       border: 1px solid transparent;
       color: var(--muted);
       font-family: var(--font-display);
-      font-size: 0.88rem;
-      letter-spacing: 0.06em;
-      padding: 0.4rem 0.8rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      padding: 0.42rem 0.85rem;
       cursor: pointer;
-      transition: color 0.2s ease, border-color 0.2s ease;
+      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
     }
 
     .tab-btn:hover {
@@ -126,14 +190,27 @@ export function buildRitualHtml(config: RitualConfig): string {
     .tab-btn.active {
       color: var(--text-bright);
       border-color: var(--hairline-strong);
-      background: rgba(168, 159, 145, 0.05);
+      background: rgba(168, 159, 145, 0.08);
+    }
+
+    .tab-btn-ritual {
+      color: var(--text-bright);
+      border-color: rgba(224, 217, 206, 0.38);
+      background: rgba(224, 217, 206, 0.06);
+    }
+
+    .tab-btn-ritual.active {
+      background: var(--text-bright);
+      color: #050507;
+      border-color: var(--text-bright);
+      font-weight: 600;
     }
 
     /* Main Layout with Side Rail */
     .sanctuary-body {
       flex: 1;
       display: grid;
-      grid-template-columns: 1fr 240px;
+      grid-template-columns: 1fr 245px;
       gap: 1.5rem;
       align-items: center;
       padding: 1.75rem 1.5rem;
@@ -185,7 +262,7 @@ export function buildRitualHtml(config: RitualConfig): string {
       gap: 0.85rem;
       padding: 0.95rem 1rem;
       border: 1px solid var(--hairline);
-      background: var(--surface);
+      background: rgba(11, 11, 15, 0.88);
       color: var(--text-bright);
       text-decoration: none;
       transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
@@ -193,7 +270,7 @@ export function buildRitualHtml(config: RitualConfig): string {
 
     .side-action-btn:hover {
       border-color: var(--hairline-strong);
-      background: rgba(168, 159, 145, 0.06);
+      background: rgba(168, 159, 145, 0.08);
       transform: translateY(-1px);
     }
 
@@ -208,7 +285,7 @@ export function buildRitualHtml(config: RitualConfig): string {
       font-family: var(--font-display);
       font-size: 0.95rem;
       font-weight: 500;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       line-height: 1.2;
     }
 
@@ -219,50 +296,20 @@ export function buildRitualHtml(config: RitualConfig): string {
       line-height: 1.25;
     }
 
-    @media (max-width: 960px) {
-      .sanctuary-body {
-        grid-template-columns: 1fr;
-      }
-      .side-rail {
-        flex-direction: row;
-        flex-wrap: wrap;
-        justify-content: center;
-        margin-top: 0.5rem;
-      }
-      .side-action-btn {
-        flex: 1 1 200px;
-      }
-    }
-
     /* About Tab */
     .about-card {
       position: relative;
       padding: 2rem;
       border: 1px solid var(--hairline);
-      background: var(--surface);
-      background-size: cover;
-      background-position: center;
-      overflow: hidden;
-    }
-
-    .about-card.has-bg::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(5, 5, 7, 0.78) 0%, rgba(5, 5, 7, 0.9) 100%);
-      z-index: 0;
-    }
-
-    .about-inner {
-      position: relative;
-      z-index: 1;
+      background: rgba(11, 11, 15, 0.78);
+      backdrop-filter: blur(6px);
     }
 
     .about-subtitle {
       margin: 0 0 1.25rem;
       font-family: var(--font-display);
-      font-size: 1.45rem;
-      font-weight: 500;
+      font-size: 1.55rem;
+      font-weight: 600;
       color: var(--text-bright);
       line-height: 1.25;
     }
@@ -290,8 +337,9 @@ export function buildRitualHtml(config: RitualConfig): string {
     .safety-heading {
       margin: 0 0 0.65rem;
       font-family: var(--font-display);
-      font-size: 0.85rem;
-      letter-spacing: 0.14em;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--muted);
     }
@@ -308,20 +356,20 @@ export function buildRitualHtml(config: RitualConfig): string {
     }
 
     .proceed-btn {
-      background: transparent;
-      border: 1px solid var(--hairline-strong);
-      color: var(--text-bright);
+      background: var(--text-bright);
+      border: 1px solid var(--text-bright);
+      color: #050507;
       font-family: var(--font-display);
       font-size: 0.95rem;
-      letter-spacing: 0.06em;
-      padding: 0.7rem 1.35rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 0.78rem 1.5rem;
       cursor: pointer;
-      transition: background 0.2s ease, border-color 0.2s ease;
+      transition: background 0.2s ease, opacity 0.2s ease;
     }
 
     .proceed-btn:hover {
-      background: rgba(168, 159, 145, 0.1);
-      border-color: var(--text-bright);
+      opacity: 0.9;
     }
 
     /* Card Image Tab */
@@ -330,10 +378,11 @@ export function buildRitualHtml(config: RitualConfig): string {
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      width: 100%;
     }
 
     .card-frame {
-      max-height: calc(100dvh - 190px);
+      max-height: calc(100dvh - 200px);
       max-width: 100%;
       border: 1px solid var(--hairline-strong);
       padding: 4px;
@@ -343,7 +392,7 @@ export function buildRitualHtml(config: RitualConfig): string {
 
     .card-frame img {
       display: block;
-      max-height: calc(100dvh - 202px);
+      max-height: calc(100dvh - 212px);
       max-width: 100%;
       width: auto;
       height: auto;
@@ -394,7 +443,7 @@ export function buildRitualHtml(config: RitualConfig): string {
       display: block;
       width: 100%;
       max-height: calc(100dvh - 205px);
-      min-height: 320px;
+      min-height: 280px;
       background: #000;
     }
 
@@ -488,8 +537,9 @@ export function buildRitualHtml(config: RitualConfig): string {
     .section-label {
       margin: 0 0 0.85rem;
       font-family: var(--font-display);
-      font-size: 0.88rem;
-      letter-spacing: 0.14em;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--muted);
     }
@@ -528,7 +578,7 @@ export function buildRitualHtml(config: RitualConfig): string {
     /* Footer */
     .sanctuary-footer {
       border-top: 1px solid var(--hairline);
-      padding: 0.75rem 1.5rem;
+      padding: 0.85rem 1.5rem;
       font-size: 0.85rem;
       letter-spacing: 0.06em;
       color: var(--muted);
@@ -537,6 +587,7 @@ export function buildRitualHtml(config: RitualConfig): string {
       align-items: center;
       gap: 0.65rem;
       flex-wrap: wrap;
+      background: rgba(5, 5, 7, 0.92);
     }
 
     .sanctuary-footer a,
@@ -558,9 +609,45 @@ export function buildRitualHtml(config: RitualConfig): string {
       color: var(--text-bright);
       border-bottom-color: var(--hairline-strong);
     }
+
+    /* Mobile fixes */
+    @media (max-width: 960px) {
+      .sanctuary-header {
+        position: relative;
+        padding: 0.85rem 1rem 0.65rem;
+      }
+      .sanctuary-body {
+        grid-template-columns: 1fr;
+        align-items: start;
+        padding: 1rem;
+        gap: 1.25rem;
+      }
+      .about-card {
+        padding: 1.25rem;
+      }
+      .card-frame {
+        max-height: none;
+      }
+      .card-frame img {
+        max-height: 75dvh;
+        width: 100%;
+        height: auto;
+      }
+      .side-rail {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 0.25rem;
+      }
+      .side-action-btn {
+        flex: 1 1 200px;
+      }
+    }
   </style>
 </head>
 <body>
+  <div class="page-bg" id="page-bg"></div>
+
   <script type="application/json" id="ritual-config">
 ${safeJson}
   </script>
@@ -628,6 +715,7 @@ ${safeJson}
       const workspace = document.getElementById("workspace");
       const lightbox = document.getElementById("lightbox");
       const lightboxImg = document.getElementById("lightbox-img");
+      const pageBg = document.getElementById("page-bg");
 
       titleEl.textContent = cfg.title;
       document.getElementById("footer-website").href = cfg.links.website || "https://gayart.studio";
@@ -635,6 +723,10 @@ ${safeJson}
       document.getElementById("side-quiz").href = cfg.links.quiz || cfg.links.quizUrl || "https://www.gayart.studio/archetype";
       document.getElementById("side-wheel").href = cfg.links.taskWheel || cfg.links.taskWheelUrl || "#";
       document.getElementById("side-donate").href = cfg.links.donate || cfg.links.donateUrl || "https://throne.com/flynnegan";
+
+      if (cfg.aboutBackground) {
+        pageBg.style.backgroundImage = 'url("' + cfg.aboutBackground + '")';
+      }
 
       const qrBtn = document.getElementById("qr-trigger");
       if (cfg.links.fetlifeQr) {
@@ -648,7 +740,7 @@ ${safeJson}
       const tabs = [
         { id: "about", label: "About" },
         ...cfg.cards.map((c, idx) => ({ id: "card-" + idx, label: c.tabName })),
-        { id: "ritual", label: "The Ritual" },
+        { id: "ritual", label: "The Ritual", isRitual: true },
         { id: "materials", label: "Materials & Kit" }
       ];
 
@@ -659,19 +751,22 @@ ${safeJson}
         document.querySelectorAll(".panel").forEach((panel) => {
           panel.classList.toggle("active", panel.id === "panel-" + tabId);
         });
+        if (cfg.aboutBackground) {
+          pageBg.classList.toggle("visible", tabId === "about");
+        }
       }
 
       tabs.forEach((tab) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "tab-btn";
+        btn.className = "tab-btn" + (tab.isRitual ? " tab-btn-ritual" : "");
         btn.dataset.tab = tab.id;
         btn.textContent = tab.label;
         btn.addEventListener("click", () => activateTab(tab.id));
         tabsBar.appendChild(btn);
       });
 
-      // 1. About Panel (with optional background image)
+      // 1. About Panel
       const aboutPanel = document.createElement("section");
       aboutPanel.className = "panel";
       aboutPanel.id = "panel-about";
@@ -683,23 +778,16 @@ ${safeJson}
         "Close with water, warmth, and three minutes of quiet grounding."
       ]).map((r) => "<li>" + r + "</li>").join("");
 
-      const bgClass = cfg.aboutBackground ? "about-card has-bg" : "about-card";
-
       aboutPanel.innerHTML =
-        '<div class="' + bgClass + '" id="about-card-el">' +
-        '  <div class="about-inner">' +
+        '<div class="about-card">' +
         (cfg.subtitle ? '<p class="about-subtitle">' + cfg.subtitle + "</p>" : "") +
         (cfg.aboutIntro ? '<p class="about-intro">' + cfg.aboutIntro + "</p>" : "") +
         (cfg.affirmation ? '<blockquote class="affirmation-box">' + cfg.affirmation + "</blockquote>" : "") +
         '<p class="safety-heading">Solo Safety</p>' +
         '<ul class="safety-list">' + safetyHtml + "</ul>" +
         '<button type="button" class="proceed-btn" id="proceed-btn">Proceed to ' + firstCardLabel + " &rarr;</button>" +
-        "  </div>" +
         "</div>";
       workspace.appendChild(aboutPanel);
-      if (cfg.aboutBackground) {
-        aboutPanel.querySelector("#about-card-el").style.backgroundImage = 'url("' + cfg.aboutBackground + '")';
-      }
       aboutPanel.querySelector("#proceed-btn").addEventListener("click", () => activateTab(firstCardTab));
 
       // 2..N Card Panels
