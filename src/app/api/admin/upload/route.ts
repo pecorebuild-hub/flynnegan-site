@@ -83,6 +83,11 @@ export async function POST(request: Request) {
             "application/zip",
             "text/plain",
             "application/octet-stream",
+            "video/mp4",
+            "video/webm",
+            "video/quicktime",
+            "audio/mpeg",
+            "audio/mp3",
           ],
           addRandomSuffix: true,
           maximumSizeInBytes: 100 * 1024 * 1024, // 100 MB

@@ -7,6 +7,7 @@ import {
 } from "@/lib/content/db-document";
 import type {
   GuideProduct,
+  RitualPack,
   SiteContent,
   SiteSection,
   SiteWork,
@@ -821,6 +822,55 @@ export async function deleteGuide(id: string): Promise<boolean> {
   const next = guides.filter((g) => g.id !== id);
   if (next.length === guides.length) return false;
   content.guides = next;
+  await writeContent(content);
+  return true;
+}
+
+export async function getRituals(): Promise<RitualPack[]> {
+  const content = await readContent();
+  return [...(content.rituals ?? [])];
+}
+
+export async function getRitualById(id: string): Promise<RitualPack | null> {
+  const rituals = await getRituals();
+  return rituals.find((r) => r.id === id) ?? null;
+}
+
+export type RitualInput = Omit<RitualPack, "id" | "createdAt">;
+
+export async function createRitual(input: RitualInput): Promise<RitualPack> {
+  const content = await readContent();
+  const rituals = content.rituals ?? [];
+  const ritual: RitualPack = {
+    ...input,
+    id: `ritual-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    createdAt: new Date().toISOString(),
+  };
+  content.rituals = [ritual, ...rituals];
+  await writeContent(content);
+  return ritual;
+}
+
+export async function updateRitual(
+  id: string,
+  patch: Partial<RitualInput>,
+): Promise<RitualPack | null> {
+  const content = await readContent();
+  const rituals = content.rituals ?? [];
+  const idx = rituals.findIndex((r) => r.id === id);
+  if (idx === -1) return null;
+  const updated: RitualPack = { ...rituals[idx], ...patch, id };
+  content.rituals = rituals.map((r, i) => (i === idx ? updated : r));
+  await writeContent(content);
+  return updated;
+}
+
+export async function deleteRitual(id: string): Promise<boolean> {
+  const content = await readContent();
+  const rituals = content.rituals ?? [];
+  const next = rituals.filter((r) => r.id !== id);
+  if (next.length === rituals.length) return false;
+  content.rituals = next;
   await writeContent(content);
   return true;
 }

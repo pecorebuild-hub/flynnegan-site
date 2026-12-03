@@ -561,8 +561,8 @@ export function buildRitualHtml(config: RitualConfig): string {
   </style>
 </head>
 <body>
-  <script>
-    const RITUAL_CONFIG = ${safeJson};
+  <script type="application/json" id="ritual-config">
+${safeJson}
   </script>
 
   <header class="sanctuary-header">
@@ -622,7 +622,7 @@ export function buildRitualHtml(config: RitualConfig): string {
 
   <script>
     (function () {
-      const cfg = RITUAL_CONFIG;
+      const cfg = JSON.parse(document.getElementById("ritual-config").textContent);
       const titleEl = document.getElementById("ritual-title");
       const tabsBar = document.getElementById("tabs-bar");
       const workspace = document.getElementById("workspace");

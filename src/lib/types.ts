@@ -70,10 +70,34 @@ export type GuideProduct = {
   order: number;
 };
 
+export type RitualPack = {
+  id: string;
+  title: string;
+  subtitle?: string;
+  aboutIntro?: string;
+  aboutBackground?: string;
+  affirmation?: string;
+  safetyRules: string[];
+  cards: Array<{ tabName: string; image: string }>;
+  videoFile: string;
+  downloads: Array<{ label: string; file: string }>;
+  kit: Array<{ title: string; note?: string; url: string }>;
+  links: {
+    website: string;
+    fetlife: string;
+    fetlifeQr?: string;
+    quiz?: string;
+    taskWheel?: string;
+    donate?: string;
+  };
+  createdAt: string;
+};
+
 export type SiteContent = {
   sections: SiteSection[];
   works: SiteWork[];
   guides?: GuideProduct[];
+  rituals?: RitualPack[];
   site: {
     title: string;
     tagline: string;
