@@ -194,16 +194,28 @@ export function buildRitualHtml(config: RitualConfig): string {
     }
 
     .tab-btn-ritual {
-      color: var(--text-bright);
-      border-color: rgba(224, 217, 206, 0.38);
-      background: rgba(224, 217, 206, 0.06);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      background: #cfc0aa;
+      color: #050507;
+      border: 1px solid #cfc0aa;
+      border-radius: 4px 4px 0 0;
+      font-weight: 600;
     }
 
+    .tab-btn-ritual svg {
+      width: 12px;
+      height: 12px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .tab-btn-ritual:hover,
     .tab-btn-ritual.active {
-      background: var(--text-bright);
+      background: #e5dac9;
       color: #050507;
-      border-color: var(--text-bright);
-      font-weight: 600;
+      border-color: #e5dac9;
     }
 
     /* Main Layout with Side Rail */
@@ -761,7 +773,11 @@ ${safeJson}
         btn.type = "button";
         btn.className = "tab-btn" + (tab.isRitual ? " tab-btn-ritual" : "");
         btn.dataset.tab = tab.id;
-        btn.textContent = tab.label;
+        if (tab.isRitual) {
+          btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>' + tab.label + "</span>";
+        } else {
+          btn.textContent = tab.label;
+        }
         btn.addEventListener("click", () => activateTab(tab.id));
         tabsBar.appendChild(btn);
       });
