@@ -1397,3 +1397,32 @@ button:active {
     grid-template-columns: 1fr;
   }
 }
+
+
+.admin-field {
+  margin-bottom: 1rem;
+}
+
+.admin-field > label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.admin-field input[type="text"],
+.admin-field textarea {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #d4d4d4;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.9rem;
+  background: #fff;
+  color: #111;
+}
+
+.admin-field textarea {
+  resize: vertical;
+}
