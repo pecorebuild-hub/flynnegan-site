@@ -1,5 +1,6 @@
 "use client";
 
+import { upload } from "@vercel/blob/client";
 import { useState } from "react";
 import type { GuideProduct } from "@/lib/types";
 
@@ -68,19 +69,29 @@ export function GuidesManager({
   }
 
   async function uploadAsset(file: File): Promise<string | null> {
-    const fd = new FormData();
-    fd.append("file", file);
-    const res = await fetch("/api/admin/upload", {
-      method: "POST",
-      body: fd,
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      setStatus(err.error || "Upload failed");
-      return null;
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const pathname = `uploads/${Date.now()}-${safeName}`;
+    try {
+      const blob = await upload(pathname, file, {
+        access: "public",
+        handleUploadUrl: "/api/admin/upload",
+      });
+      return blob.url;
+    } catch {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: fd,
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        setStatus(err.error || "Upload failed");
+        return null;
+      }
+      const data = await res.json();
+      return data.url ?? null;
     }
-    const data = await res.json();
-    return data.url ?? null;
   }
 
   async function handleCoverUpload(e: React.ChangeEvent<HTMLInputElement>) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { upload } from "@vercel/blob/client";
 import { useState } from "react";
 import type { RitualPack } from "@/lib/types";
 
@@ -96,19 +97,30 @@ export function RitualsManager({
     setUploadingKey(key);
     setStatus(null);
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: fd,
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        setStatus(err.error || "Upload failed");
-        return null;
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const pathname = `uploads/${Date.now()}-${safeName}`;
+      try {
+        const blob = await upload(pathname, file, {
+          access: "public",
+          handleUploadUrl: "/api/admin/upload",
+        });
+        return blob.url;
+      } catch {
+        // Fallback to local multipart upload when BLOB_READ_WRITE_TOKEN is not set
+        const fd = new FormData();
+        fd.append("file", file);
+        const res = await fetch("/api/admin/upload", {
+          method: "POST",
+          body: fd,
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          setStatus(err.error || "Upload failed");
+          return null;
+        }
+        const data = await res.json();
+        return data.url ?? null;
       }
-      const data = await res.json();
-      return data.url ?? null;
     } finally {
       setUploadingKey(null);
     }
