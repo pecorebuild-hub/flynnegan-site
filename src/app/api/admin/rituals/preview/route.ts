@@ -5,6 +5,7 @@ export async function GET() {
   const html = buildRitualHtml({
     title: "Rite I: Stripping the Armor",
     subtitle: "Surrender begins by letting go of hardness.",
+    aboutBackground: "",
     aboutIntro:
       "Tonight is not about endurance or performance. Step across the threshold, silence every notification, and allow the written structure to hold your attention.",
     affirmation:
@@ -33,7 +34,11 @@ export async function GET() {
     ],
     links: {
       website: "https://gayart.studio",
-      fetlife: "https://fetlife.com",
+      fetlife: "https://fetlife.com/Maitre_Flynn",
+      fetlifeQr: "/assets/fetlife-qr.jpg",
+      quizUrl: "https://www.gayart.studio/archetype",
+      taskWheelUrl: "#",
+      donateUrl: "https://throne.com/flynnegan",
     },
   });
 

@@ -17,6 +17,7 @@ export type RitualKitItemConfig = {
 export type RitualConfig = {
   title: string;
   subtitle?: string;
+  aboutBackground?: string;
   aboutIntro?: string;
   affirmation?: string;
   safetyRules?: string[];
@@ -27,6 +28,10 @@ export type RitualConfig = {
   links: {
     website: string;
     fetlife: string;
+    fetlifeQr?: string;
+    quizUrl?: string;
+    taskWheelUrl?: string;
+    donateUrl?: string;
   };
 };
 
@@ -40,15 +45,19 @@ export function buildRitualHtml(config: RitualConfig): string {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${safeTitle}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #050507;
       --surface: #0b0b0f;
-      --text: #a89f91;
-      --text-bright: #d4cdc2;
-      --muted: #6e675d;
+      --text: #b8afa1;
+      --text-bright: #e0d9ce;
+      --muted: #787066;
       --hairline: rgba(168, 159, 145, 0.16);
-      --hairline-strong: rgba(168, 159, 145, 0.34);
+      --hairline-strong: rgba(168, 159, 145, 0.36);
+      --font-display: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     * {
@@ -62,6 +71,7 @@ export function buildRitualHtml(config: RitualConfig): string {
       background: var(--bg);
       color: var(--text);
       font-family: "Georgia", "Times New Roman", serif;
+      font-size: 17px;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -83,9 +93,10 @@ export function buildRitualHtml(config: RitualConfig): string {
 
     .ritual-title {
       margin: 0 0 0.75rem;
-      font-size: clamp(0.9rem, 1.5vw, 1.05rem);
-      font-weight: 400;
-      letter-spacing: 0.16em;
+      font-family: var(--font-display);
+      font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+      font-weight: 500;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--text-bright);
     }
@@ -100,10 +111,10 @@ export function buildRitualHtml(config: RitualConfig): string {
       background: transparent;
       border: 1px solid transparent;
       color: var(--muted);
-      font-family: inherit;
-      font-size: 0.85rem;
-      letter-spacing: 0.08em;
-      padding: 0.38rem 0.75rem;
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      letter-spacing: 0.06em;
+      padding: 0.4rem 0.8rem;
       cursor: pointer;
       transition: color 0.2s ease, border-color 0.2s ease;
     }
@@ -115,24 +126,35 @@ export function buildRitualHtml(config: RitualConfig): string {
     .tab-btn.active {
       color: var(--text-bright);
       border-color: var(--hairline-strong);
-      background: rgba(168, 159, 145, 0.04);
+      background: rgba(168, 159, 145, 0.05);
     }
 
-    /* Main Workspace */
-    .workspace {
+    /* Main Layout with Side Rail */
+    .sanctuary-body {
       flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 240px;
+      gap: 1.5rem;
+      align-items: center;
+      padding: 1.75rem 1.5rem;
+      min-height: 0;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .workspace {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 1.75rem 1.5rem;
-      min-height: 0;
+      min-width: 0;
     }
 
     .panel {
       display: none;
       width: 100%;
-      max-width: 760px;
+      max-width: 780px;
       animation: fadeIn 0.25s ease;
     }
 
@@ -141,7 +163,7 @@ export function buildRitualHtml(config: RitualConfig): string {
     }
 
     .panel.panel-wide {
-      max-width: 1040px;
+      max-width: 1000px;
     }
 
     @keyframes fadeIn {
@@ -149,18 +171,106 @@ export function buildRitualHtml(config: RitualConfig): string {
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* Side Action Rail (3 Large Icon Buttons) */
+    .side-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      align-self: center;
+    }
+
+    .side-action-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.95rem 1rem;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--text-bright);
+      text-decoration: none;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    }
+
+    .side-action-btn:hover {
+      border-color: var(--hairline-strong);
+      background: rgba(168, 159, 145, 0.06);
+      transform: translateY(-1px);
+    }
+
+    .side-action-icon {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      color: var(--text-bright);
+    }
+
+    .side-action-title {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+    }
+
+    .side-action-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+      line-height: 1.25;
+    }
+
+    @media (max-width: 960px) {
+      .sanctuary-body {
+        grid-template-columns: 1fr;
+      }
+      .side-rail {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 0.5rem;
+      }
+      .side-action-btn {
+        flex: 1 1 200px;
+      }
+    }
+
     /* About Tab */
+    .about-card {
+      position: relative;
+      padding: 2rem;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      background-size: cover;
+      background-position: center;
+      overflow: hidden;
+    }
+
+    .about-card.has-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(5, 5, 7, 0.78) 0%, rgba(5, 5, 7, 0.9) 100%);
+      z-index: 0;
+    }
+
+    .about-inner {
+      position: relative;
+      z-index: 1;
+    }
+
     .about-subtitle {
       margin: 0 0 1.25rem;
-      font-size: 1.2rem;
-      font-style: italic;
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 500;
       color: var(--text-bright);
+      line-height: 1.25;
     }
 
     .about-intro {
       margin: 0 0 1.5rem;
-      line-height: 1.7;
-      font-size: 1rem;
+      line-height: 1.75;
+      font-size: 1.08rem;
     }
 
     .affirmation-box {
@@ -168,17 +278,19 @@ export function buildRitualHtml(config: RitualConfig): string {
       border-top: 1px solid var(--hairline);
       border-right: 1px solid var(--hairline);
       border-bottom: 1px solid var(--hairline);
-      padding: 1.1rem 1.35rem;
+      padding: 1.15rem 1.4rem;
       margin: 0 0 1.75rem;
-      background: var(--surface);
+      background: rgba(5, 5, 7, 0.65);
       font-style: italic;
       color: var(--text-bright);
-      line-height: 1.65;
+      line-height: 1.7;
+      font-size: 1.05rem;
     }
 
     .safety-heading {
       margin: 0 0 0.65rem;
-      font-size: 0.78rem;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--muted);
@@ -186,8 +298,9 @@ export function buildRitualHtml(config: RitualConfig): string {
 
     .safety-list {
       margin: 0 0 2rem;
-      padding-left: 1.2rem;
-      line-height: 1.65;
+      padding-left: 1.25rem;
+      line-height: 1.7;
+      font-size: 1.02rem;
     }
 
     .safety-list li + li {
@@ -198,16 +311,16 @@ export function buildRitualHtml(config: RitualConfig): string {
       background: transparent;
       border: 1px solid var(--hairline-strong);
       color: var(--text-bright);
-      font-family: inherit;
-      font-size: 0.9rem;
-      letter-spacing: 0.08em;
-      padding: 0.65rem 1.25rem;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      letter-spacing: 0.06em;
+      padding: 0.7rem 1.35rem;
       cursor: pointer;
       transition: background 0.2s ease, border-color 0.2s ease;
     }
 
     .proceed-btn:hover {
-      background: rgba(168, 159, 145, 0.08);
+      background: rgba(168, 159, 145, 0.1);
       border-color: var(--text-bright);
     }
 
@@ -239,16 +352,16 @@ export function buildRitualHtml(config: RitualConfig): string {
 
     .card-hint {
       margin-top: 0.6rem;
-      font-size: 0.75rem;
+      font-size: 0.8rem;
       letter-spacing: 0.08em;
       color: var(--muted);
     }
 
-    /* Fullscreen Zoom Lightbox */
+    /* Lightbox (Cards + QR) */
     .lightbox {
       position: fixed;
       inset: 0;
-      background: rgba(5, 5, 7, 0.97);
+      background: rgba(5, 5, 7, 0.96);
       display: none;
       align-items: center;
       justify-content: center;
@@ -262,8 +375,8 @@ export function buildRitualHtml(config: RitualConfig): string {
     }
 
     .lightbox img {
-      max-width: 100%;
-      max-height: 100%;
+      max-width: min(92vw, 480px);
+      max-height: 88vh;
       object-fit: contain;
       border: 1px solid var(--hairline-strong);
     }
@@ -280,7 +393,8 @@ export function buildRitualHtml(config: RitualConfig): string {
     .player-shell video {
       display: block;
       width: 100%;
-      max-height: calc(100dvh - 195px);
+      max-height: calc(100dvh - 205px);
+      min-height: 320px;
       background: #000;
     }
 
@@ -291,9 +405,9 @@ export function buildRitualHtml(config: RitualConfig): string {
       bottom: 0;
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.7rem;
       padding: 0.75rem 1rem;
-      background: linear-gradient(to top, rgba(5, 5, 7, 0.92), rgba(5, 5, 7, 0.45), transparent);
+      background: linear-gradient(to top, rgba(5, 5, 7, 0.94), rgba(5, 5, 7, 0.5), transparent);
       transition: opacity 0.35s ease;
     }
 
@@ -302,27 +416,37 @@ export function buildRitualHtml(config: RitualConfig): string {
       pointer-events: none;
     }
 
-    .ctrl-btn {
-      background: transparent;
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      background: rgba(5, 5, 7, 0.65);
       border: 1px solid var(--hairline);
       color: var(--text-bright);
-      font-family: inherit;
-      font-size: 0.78rem;
-      letter-spacing: 0.06em;
-      padding: 0.3rem 0.6rem;
       cursor: pointer;
-      min-width: 54px;
+      padding: 0;
+      flex-shrink: 0;
+      transition: border-color 0.2s ease, background 0.2s ease;
     }
 
-    .ctrl-btn:hover {
+    .icon-btn:hover {
       border-color: var(--text-bright);
+      background: rgba(168, 159, 145, 0.12);
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
     }
 
     .progress-range,
     .volume-range {
       -webkit-appearance: none;
       appearance: none;
-      background: rgba(168, 159, 145, 0.24);
+      background: rgba(168, 159, 145, 0.26);
       height: 3px;
       outline: none;
       cursor: pointer;
@@ -347,10 +471,11 @@ export function buildRitualHtml(config: RitualConfig): string {
     }
 
     .time-readout {
-      font-size: 0.75rem;
+      font-family: var(--font-display);
+      font-size: 0.78rem;
       color: var(--text);
       font-variant-numeric: tabular-nums;
-      min-width: 82px;
+      min-width: 84px;
       text-align: center;
     }
 
@@ -362,7 +487,8 @@ export function buildRitualHtml(config: RitualConfig): string {
 
     .section-label {
       margin: 0 0 0.85rem;
-      font-size: 0.78rem;
+      font-family: var(--font-display);
+      font-size: 0.88rem;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--muted);
@@ -380,7 +506,7 @@ export function buildRitualHtml(config: RitualConfig): string {
       justify-content: space-between;
       align-items: center;
       gap: 1rem;
-      padding: 0.8rem 1rem;
+      padding: 0.85rem 1.05rem;
       border: 1px solid var(--hairline);
       background: var(--surface);
       color: var(--text-bright);
@@ -403,22 +529,32 @@ export function buildRitualHtml(config: RitualConfig): string {
     .sanctuary-footer {
       border-top: 1px solid var(--hairline);
       padding: 0.75rem 1.5rem;
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       letter-spacing: 0.06em;
       color: var(--muted);
       display: flex;
       justify-content: center;
-      gap: 0.6rem;
+      align-items: center;
+      gap: 0.65rem;
       flex-wrap: wrap;
     }
 
-    .sanctuary-footer a {
+    .sanctuary-footer a,
+    .qr-trigger {
       color: var(--text);
       text-decoration: none;
       border-bottom: 1px solid transparent;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      font: inherit;
+      cursor: pointer;
+      padding: 0;
     }
 
-    .sanctuary-footer a:hover {
+    .sanctuary-footer a:hover,
+    .qr-trigger:hover {
       color: var(--text-bright);
       border-bottom-color: var(--hairline-strong);
     }
@@ -434,17 +570,54 @@ export function buildRitualHtml(config: RitualConfig): string {
     <nav class="tabs-bar" id="tabs-bar" aria-label="Ritual sections"></nav>
   </header>
 
-  <main class="workspace" id="workspace"></main>
+  <div class="sanctuary-body">
+    <main class="workspace" id="workspace"></main>
+
+    <aside class="side-rail" aria-label="Sanctuary Links">
+      <a class="side-action-btn" id="side-quiz" href="https://www.gayart.studio/archetype" target="_blank" rel="noopener noreferrer">
+        <svg class="side-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M12 2L14.8 8.5L22 9.3L16.8 14L18.2 21L12 17.5L5.8 21L7.2 14L2 9.3L9.2 8.5L12 2Z" />
+        </svg>
+        <div>
+          <div class="side-action-title">Archetype Quiz</div>
+          <div class="side-action-sub">What Kind of Muse Are You?</div>
+        </div>
+      </a>
+
+      <a class="side-action-btn" id="side-wheel" href="#" target="_blank" rel="noopener noreferrer">
+        <svg class="side-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="2" />
+          <path d="M12 3v7M12 14v7M3 12h7M14 12h7" />
+        </svg>
+        <div>
+          <div class="side-action-title">Task Wheel</div>
+          <div class="side-action-sub">Spin for a ritual directive</div>
+        </div>
+      </a>
+
+      <a class="side-action-btn" id="side-donate" href="https://throne.com/flynnegan" target="_blank" rel="noopener noreferrer">
+        <svg class="side-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M12 21s-7-4.5-9-9.5C1.5 7.5 4.5 4 8 4c2 0 3.4 1.1 4 2.4C12.6 5.1 14 4 16 4c3.5 0 6.5 3.5 5 7.5-2 5-9 9.5-9 9.5z" />
+        </svg>
+        <div>
+          <div class="side-action-title">Donate</div>
+          <div class="side-action-sub">Tribute on Throne</div>
+        </div>
+      </a>
+    </aside>
+  </div>
 
   <footer class="sanctuary-footer">
     <span>Master Flynn:</span>
     <a id="footer-website" href="#" target="_blank" rel="noopener noreferrer">gayart.studio</a>
     <span>·</span>
-    <a id="footer-fetlife" href="#" target="_blank" rel="noopener noreferrer">FetLife</a>
+    <a id="footer-fetlife" href="https://fetlife.com/Maitre_Flynn" target="_blank" rel="noopener noreferrer">FetLife</a>
+    <button type="button" class="qr-trigger" id="qr-trigger" style="display:none;">(QR)</button>
   </footer>
 
   <div class="lightbox" id="lightbox" aria-hidden="true">
-    <img id="lightbox-img" src="" alt="Expanded ritual card" />
+    <img id="lightbox-img" src="" alt="Expanded view" />
   </div>
 
   <script>
@@ -458,7 +631,19 @@ export function buildRitualHtml(config: RitualConfig): string {
 
       titleEl.textContent = cfg.title;
       document.getElementById("footer-website").href = cfg.links.website || "https://gayart.studio";
-      document.getElementById("footer-fetlife").href = cfg.links.fetlife || "https://fetlife.com";
+      document.getElementById("footer-fetlife").href = cfg.links.fetlife || "https://fetlife.com/Maitre_Flynn";
+      document.getElementById("side-quiz").href = cfg.links.quizUrl || "https://www.gayart.studio/archetype";
+      document.getElementById("side-wheel").href = cfg.links.taskWheelUrl || "#";
+      document.getElementById("side-donate").href = cfg.links.donateUrl || "https://throne.com/flynnegan";
+
+      const qrBtn = document.getElementById("qr-trigger");
+      if (cfg.links.fetlifeQr) {
+        qrBtn.style.display = "inline";
+        qrBtn.addEventListener("click", () => {
+          lightboxImg.src = cfg.links.fetlifeQr;
+          lightbox.classList.add("open");
+        });
+      }
 
       const tabs = [
         { id: "about", label: "About" },
@@ -486,7 +671,7 @@ export function buildRitualHtml(config: RitualConfig): string {
         tabsBar.appendChild(btn);
       });
 
-      // 1. About Panel
+      // 1. About Panel (with optional background image)
       const aboutPanel = document.createElement("section");
       aboutPanel.className = "panel";
       aboutPanel.id = "panel-about";
@@ -498,13 +683,20 @@ export function buildRitualHtml(config: RitualConfig): string {
         "Close with water, warmth, and three minutes of quiet grounding."
       ]).map((r) => "<li>" + r + "</li>").join("");
 
+      const bgClass = cfg.aboutBackground ? "about-card has-bg" : "about-card";
+      const bgStyle = cfg.aboutBackground ? ' style="background-image:url(\'' + cfg.aboutBackground + '\')"' : "";
+
       aboutPanel.innerHTML =
+        '<div class="' + bgClass + '"' + bgStyle + ">" +
+        '  <div class="about-inner">' +
         (cfg.subtitle ? '<p class="about-subtitle">' + cfg.subtitle + "</p>" : "") +
         (cfg.aboutIntro ? '<p class="about-intro">' + cfg.aboutIntro + "</p>" : "") +
         (cfg.affirmation ? '<blockquote class="affirmation-box">' + cfg.affirmation + "</blockquote>" : "") +
         '<p class="safety-heading">Solo Safety</p>' +
         '<ul class="safety-list">' + safetyHtml + "</ul>" +
-        '<button type="button" class="proceed-btn" id="proceed-btn">Proceed to ' + firstCardLabel + " &rarr;</button>";
+        '<button type="button" class="proceed-btn" id="proceed-btn">Proceed to ' + firstCardLabel + " &rarr;</button>" +
+        "  </div>" +
+        "</div>";
       workspace.appendChild(aboutPanel);
       aboutPanel.querySelector("#proceed-btn").addEventListener("click", () => activateTab(firstCardTab));
 
@@ -529,7 +721,13 @@ export function buildRitualHtml(config: RitualConfig): string {
         lightbox.classList.remove("open");
       });
 
-      // The Ritual (Video Player)
+      // The Ritual (Icon-based Video Player)
+      const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+      const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
+      const ICON_VOL = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>';
+      const ICON_MUTE = '<svg viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>';
+      const ICON_FS = '<svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>';
+
       const ritualPanel = document.createElement("section");
       ritualPanel.className = "panel panel-wide";
       ritualPanel.id = "panel-ritual";
@@ -537,12 +735,12 @@ export function buildRitualHtml(config: RitualConfig): string {
         '<div class="player-shell" id="player-shell">' +
         '  <video id="ritual-video" playsinline preload="metadata" src="' + (cfg.videoFile || "") + '"></video>' +
         '  <div class="player-controls" id="player-controls">' +
-        '    <button type="button" class="ctrl-btn" id="play-btn">Play</button>' +
-        '    <input type="range" class="progress-range" id="progress-range" min="0" max="100" value="0" step="0.1" />' +
+        '    <button type="button" class="icon-btn" id="play-btn" aria-label="Play or Pause">' + ICON_PLAY + "</button>" +
+        '    <input type="range" class="progress-range" id="progress-range" min="0" max="100" value="0" step="0.1" aria-label="Seek" />' +
         '    <span class="time-readout" id="time-readout">0:00 / 0:00</span>' +
-        '    <button type="button" class="ctrl-btn" id="mute-btn">Mute</button>' +
-        '    <input type="range" class="volume-range" id="volume-range" min="0" max="1" step="0.02" value="1" />' +
-        '    <button type="button" class="ctrl-btn" id="fs-btn">Full</button>' +
+        '    <button type="button" class="icon-btn" id="mute-btn" aria-label="Mute or Unmute">' + ICON_VOL + "</button>" +
+        '    <input type="range" class="volume-range" id="volume-range" min="0" max="1" step="0.02" value="1" aria-label="Volume" />' +
+        '    <button type="button" class="icon-btn" id="fs-btn" aria-label="Fullscreen">' + ICON_FS + "</button>" +
         "  </div>" +
         "</div>";
       workspace.appendChild(ritualPanel);
@@ -597,15 +795,15 @@ export function buildRitualHtml(config: RitualConfig): string {
       video.addEventListener("click", togglePlay);
 
       video.addEventListener("play", () => {
-        playBtn.textContent = "Pause";
+        playBtn.innerHTML = ICON_PAUSE;
         requestWakeLock();
       });
       video.addEventListener("pause", () => {
-        playBtn.textContent = "Play";
+        playBtn.innerHTML = ICON_PLAY;
         releaseWakeLock();
       });
       video.addEventListener("ended", () => {
-        playBtn.textContent = "Play";
+        playBtn.innerHTML = ICON_PLAY;
         releaseWakeLock();
       });
 
@@ -623,14 +821,14 @@ export function buildRitualHtml(config: RitualConfig): string {
 
       muteBtn.addEventListener("click", () => {
         video.muted = !video.muted;
-        muteBtn.textContent = video.muted ? "Unmute" : "Mute";
+        muteBtn.innerHTML = video.muted ? ICON_MUTE : ICON_VOL;
       });
 
       volumeRange.addEventListener("input", () => {
         const v = parseFloat(volumeRange.value);
         video.volume = v;
         video.muted = v === 0;
-        muteBtn.textContent = video.muted ? "Unmute" : "Mute";
+        muteBtn.innerHTML = video.muted ? ICON_MUTE : ICON_VOL;
         localStorage.setItem("ritual_volume", String(v));
       });
 
