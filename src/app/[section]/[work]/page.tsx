@@ -27,6 +27,7 @@ const reserved = new Set([
   "rituals",
   "muse-portraits",
   "philosophy-of-submission",
+  "solo-rituals",
   "fr",
   "archetype",
   "bdsm-practice",

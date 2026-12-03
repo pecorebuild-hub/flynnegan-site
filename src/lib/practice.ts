@@ -50,7 +50,7 @@ const ARTICLE_SECTION_SLUGS: ArticleSlug[] = [
   "philosophy-of-submission",
 ];
 
-const GUIDE_SECTION_SLUGS: ArticleSlug[] = ["rituals"];
+const GUIDE_SECTION_SLUGS: ArticleSlug[] = ["rituals", "solo-rituals"];
 
 function articleLink(slug: ArticleSlug): PracticeLink {
   const article = ARTICLES_EN[slug];
