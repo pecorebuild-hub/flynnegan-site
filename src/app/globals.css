@@ -1036,9 +1036,10 @@ button:active {
 }
 
 .article-prose h2 {
-  font-size: clamp(1.15rem, 1.7vw, 1.35rem);
-  line-height: 1.25;
-  margin: 1.75rem 0 0.65rem;
+  font-size: clamp(1.35rem, 2.1vw, 1.65rem);
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  margin: 2.75rem 0 0.85rem;
 }
 
 .article-summary {
