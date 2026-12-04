@@ -52,6 +52,7 @@ export default async function AdminLayout({
           <Link href="/admin/works">Works</Link>
           <Link href="/admin/works/batch">Batch</Link>
           <Link href="/admin/subscribers">Subscribers</Link>
+          <Link href="/admin/image-to-image">Image-to-Image</Link>
           <Link href="/" target="_blank">
             View site
           </Link>

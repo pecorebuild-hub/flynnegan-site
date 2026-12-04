@@ -50,6 +50,9 @@ export default async function AdminDashboardPage() {
           <Link className="admin-btn secondary" href="/admin/rituals">
             Rituals
           </Link>
+          <Link className="admin-btn secondary" href="/admin/image-to-image">
+            Image-to-Image
+          </Link>
           <Link className="admin-btn secondary" href="/preview/fonts">
             Font previews
           </Link>
