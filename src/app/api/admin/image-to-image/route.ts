@@ -15,6 +15,12 @@ type OpenRouterImage = {
   url?: unknown;
   b64_json?: unknown;
   mime_type?: unknown;
+  media_type?: unknown;
+};
+
+type OpenRouterInputReference = {
+  type: "image_url";
+  image_url: { url: string };
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -51,9 +57,11 @@ async function getImageDataUrl(image: OpenRouterImage): Promise<string> {
     if (bytes.length > MAX_RESULT_BYTES) {
       throw new Error("The generated image exceeds the 3 MB result limit.");
     }
+    const responseMimeType =
+      typeof image.media_type === "string" ? image.media_type : image.mime_type;
     const mimeType =
-      typeof image.mime_type === "string" && ACCEPTED_TYPES.has(image.mime_type)
-        ? image.mime_type
+      typeof responseMimeType === "string" && ACCEPTED_TYPES.has(responseMimeType)
+        ? responseMimeType
         : "image/jpeg";
     return `data:${mimeType};base64,${image.b64_json}`;
   }
@@ -168,7 +176,7 @@ export async function POST(request: Request) {
     return responseError("Reference images must total 4 MB or less.", 413);
   }
 
-  const references: string[] = [];
+  const references: OpenRouterInputReference[] = [];
   for (const file of files) {
     const mimeType = file.type.toLowerCase();
     if (!ACCEPTED_TYPES.has(mimeType)) {
@@ -182,7 +190,12 @@ export async function POST(request: Request) {
     if (!isValidImageContent(mimeType, bytes)) {
       return responseError(`The uploaded file "${file.name}" is not a valid ${mimeType} image.`, 400);
     }
-    references.push(`data:${mimeType};base64,${bytes.toString("base64")}`);
+    references.push({
+      type: "image_url",
+      image_url: {
+        url: `data:${mimeType};base64,${bytes.toString("base64")}`,
+      },
+    });
   }
 
   let openRouterResponse: Response;
@@ -254,6 +267,7 @@ export async function POST(request: Request) {
       url: image.url,
       b64_json: image.b64_json,
       mime_type: image.mime_type,
+      media_type: image.media_type,
     });
     const extension = imageDataUrl.startsWith("data:image/png;")
       ? "png"
