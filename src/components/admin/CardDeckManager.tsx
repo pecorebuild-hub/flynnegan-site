@@ -17,21 +17,61 @@ type CardDeckForm = {
   audioUrl: string;
 };
 
-function createEmptyCards(): CardDeckCard[] {
-  return Array.from({ length: MIN_CARD_DECK_CARDS }, () => ({
-    imageUrl: "",
-    task: "",
-    softTask: "",
-  }));
-}
+const DEFAULT_AUDIO_URL = "/assets/card-deck/ambient.mp3";
 
-const EMPTY_FORM: CardDeckForm = {
-  name: "",
-  description: "",
-  cards: createEmptyCards(),
-  cardBackUrl: "",
-  audioUrl: "",
-};
+const DEFAULT_CARD_TASKS = [
+  {
+    task: "Run the tip of your tongue slowly along your lower lip, stroke your collarbone, then lightly bite your own finger while holding eye contact with the screen as if waiting for the bite.",
+    softTask:
+      "Rest two fingertips lightly against your neck for 20 seconds and breathe slowly without looking away.",
+  },
+  {
+    task: "Trace one slow, deliberate hand down your own body from chest to stomach or thigh moving as if vampire venom is making your skin burn.",
+    softTask:
+      "Let your hand rest warm over your chest and take three deep, unhurried breaths.",
+  },
+  {
+    task: "Put on stockings, lace, or a choker and adjust it with slow, deliberately sensual movements without taking your eyes off the screen.",
+    softTask:
+      "Smooth down whatever soft fabric you are wearing right now with slow, attentive hands.",
+  },
+  {
+    task: "Press your palm against your neck or chest to feel your racing pulse, part your lips slightly, and hold completely still for 30 seconds.",
+    softTask:
+      "Hold your wrist with your opposite hand and count ten steady heartbeats in silence.",
+  },
+  {
+    task: "Whisper aloud into the quiet room: “Yes, Master” or “I’m yours” in the softest, most breathy voice you can manage.",
+    softTask:
+      "Mouth the words “I’m yours” silently in the dark without breaking posture.",
+  },
+  {
+    task: "Run your fingers along your neck and collar line as if checking the mark of a bite, then shift into a more open, submissive posture.",
+    softTask:
+      "Tilt your head slightly to expose your throat for 15 seconds in quiet stillness.",
+  },
+  {
+    task: "Remain in your chosen outfit and posture for one full minute after the sound fades, slowly tracing your fingertips along your thigh.",
+    softTask:
+      "Stay motionless for 30 seconds with your eyes half-closed, letting the tension settle.",
+  },
+  {
+    task: "Kneel or sit openly in your chosen lace or choker, place both hands on your thighs, whisper “Take whatever you want, Master,” and hold the pose for a full 30-second count.",
+    softTask:
+      "Keep your hands resting openly on your thighs and hold a steady, submissive gaze for 30 seconds.",
+  },
+];
+
+function createNewCardDeckForm(): CardDeckForm {
+  return {
+    name: "The Blood Deck: Vol. I",
+    description:
+      "A nocturnal interactive card oracle created by Master Flynn blending dark romanticism, aesthetic sissification, and sensual obedience.",
+    cards: DEFAULT_CARD_TASKS.map((card) => ({ imageUrl: "", ...card })),
+    cardBackUrl: "",
+    audioUrl: DEFAULT_AUDIO_URL,
+  };
+}
 
 function toFormState(cardDeck: CardDeck): CardDeckForm {
   return {
@@ -62,7 +102,7 @@ export function CardDeckManager({
 }) {
   const [cardDecks, setCardDecks] = useState(initialCardDecks);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<CardDeckForm>(EMPTY_FORM);
+  const [form, setForm] = useState<CardDeckForm>(createNewCardDeckForm);
   const [saving, setSaving] = useState(false);
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -132,7 +172,7 @@ export function CardDeckManager({
         setStatus("Card deck created.");
       }
       setEditingId(null);
-      setForm({ ...EMPTY_FORM, cards: createEmptyCards() });
+      setForm(createNewCardDeckForm());
     } catch (error) {
       setStatus(
         error instanceof Error ? error.message : "Could not save card deck.",
@@ -159,7 +199,7 @@ export function CardDeckManager({
       );
       if (editingId === cardDeck.id) {
         setEditingId(null);
-        setForm({ ...EMPTY_FORM, cards: createEmptyCards() });
+        setForm(createNewCardDeckForm());
       }
       setStatus("Card deck deleted.");
     } catch (error) {
@@ -177,7 +217,7 @@ export function CardDeckManager({
 
   function cancelEdit() {
     setEditingId(null);
-    setForm({ ...EMPTY_FORM, cards: createEmptyCards() });
+    setForm(createNewCardDeckForm());
     setStatus(null);
   }
 
@@ -254,7 +294,8 @@ export function CardDeckManager({
         <div className="admin-field">
           <label htmlFor="card-deck-audio-url">Audio track (optional)</label>
           <p className="admin-help">
-            Leave empty to use the current ambient track.
+            The default ambient track is prefilled. Replace it to use another
+            track.
           </p>
           <div
             style={{
@@ -486,7 +527,9 @@ export function CardDeckManager({
               <p>
                 {cardDeck.cards.length} cards
                 {!cardDeck.cardBackUrl && " · default card back"}
-                {!cardDeck.audioUrl && " · default audio"}
+                {(!cardDeck.audioUrl ||
+                  cardDeck.audioUrl === DEFAULT_AUDIO_URL) &&
+                  " · default audio"}
               </p>
               <div
                 style={{
