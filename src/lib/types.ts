@@ -93,11 +93,28 @@ export type RitualPack = {
   createdAt: string;
 };
 
+export type CardDeckCard = {
+  imageUrl: string;
+  task: string;
+  softTask: string;
+};
+
+export type CardDeck = {
+  id: string;
+  name: string;
+  description: string;
+  cards: CardDeckCard[];
+  cardBackUrl?: string;
+  audioUrl?: string;
+  createdAt: string;
+};
+
 export type SiteContent = {
   sections: SiteSection[];
   works: SiteWork[];
   guides?: GuideProduct[];
   rituals?: RitualPack[];
+  cardDecks?: CardDeck[];
   site: {
     title: string;
     tagline: string;

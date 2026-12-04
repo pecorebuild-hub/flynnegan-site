@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/api/admin/card-decks/[id]/download": ["./source/card-deck/index.html"],
+  },
   turbopack: {
     rules: {
       "*.css": {

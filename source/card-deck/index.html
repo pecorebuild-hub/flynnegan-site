@@ -1,0 +1,2753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Card Deck — Master Flynn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-main: 'Bricolage Grotesque', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --bg-obsidian: #060609;
+      --bg-midnight: #0c0d14;
+      --panel-bg: rgba(11, 11, 17, 0.92);
+      --crimson: #8f1424;
+      --crimson-bright: #c41e3a;
+      --crimson-glow: rgba(196, 30, 58, 0.38);
+      --silver: #d4d7e2;
+      --silver-dim: #8a8f9e;
+      --gold-muted: #b89b6a;
+      --border-ornate: rgba(184, 155, 106, 0.32);
+
+      /* Custom 9-slice frame assets */
+      --frame-panel: url('__CARD_DECK_ASSET_BASE__frame.jpg') 14% / 30px stretch;
+      --frame-card: url('__CARD_DECK_ASSET_BASE__frame.jpg') 14% / 22px stretch;
+      --card-back-image: url('__CARD_DECK_ASSET_BASE__card_cover.jpg');
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(ellipse at 50% 42%, rgba(6, 6, 9, 0.55) 0%, rgba(6, 6, 9, 0.93) 100%),
+        url('__CARD_DECK_ASSET_BASE__bg.png');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--silver);
+      font-family: var(--font-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: box-shadow 1.2s ease, background-color 1.2s ease;
+    }
+
+    body.frenzy-mode {
+      box-shadow: inset 0 0 130px rgba(143, 20, 36, 0.45);
+    }
+
+    button {
+      font-family: var(--font-main);
+    }
+
+    .gothic-frame {
+      background: var(--panel-bg);
+      border: 18px solid transparent;
+      border-image: var(--frame-panel);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(6px);
+    }
+
+    /* Header & Top Nav */
+    header {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-muted);
+    }
+
+    .brand-title {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--silver);
+      text-shadow: 0 2px 16px rgba(196, 30, 58, 0.42);
+    }
+
+    .deck-description {
+      max-width: 46rem;
+      margin-top: 5px;
+      color: var(--silver-dim);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Audio Control Bar */
+    .audio-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #14131f;
+      padding: 5px 10px;
+      border-radius: 12px;
+      box-shadow: 0 3px 0 #0b0a11, 0 6px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .audio-btn {
+      border: none;
+      background: linear-gradient(180deg, #272538 0%, #191826 100%);
+      color: #e4e6f0;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 0 #0b0a11;
+      transition: transform 0.14s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .audio-btn:hover {
+      background: linear-gradient(180deg, #35324b 0%, #222031 100%);
+      color: #fff;
+    }
+
+    .audio-btn:active {
+      transform: translateY(1px);
+    }
+
+    .audio-btn.playing {
+      background: linear-gradient(180deg, #961a2f 0%, #610d1b 100%);
+      color: #fff;
+      box-shadow: 0 2px 0 #2c040b, 0 0 12px rgba(196, 30, 58, 0.45);
+    }
+
+    .audio-btn.icon-only {
+      padding: 6px 9px;
+      font-size: 0.85rem;
+    }
+
+    .volume-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 68px;
+      height: 5px;
+      border-radius: 999px;
+      background: #08070d;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #d62845;
+      box-shadow: 0 0 6px rgba(214, 40, 69, 0.7);
+      cursor: pointer;
+    }
+
+    .volume-slider::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
+      border: none;
+      border-radius: 50%;
+      background: #d62845;
+      box-shadow: 0 0 6px rgba(214, 40, 69, 0.7);
+      cursor: pointer;
+    }
+
+    /* Solid Tactile Buttons */
+    .nav-btn,
+    .primary-btn,
+    .secondary-btn,
+    .close-btn,
+    .quiz-option,
+    .modal-link-item {
+      border: none;
+      position: relative;
+      overflow: hidden;
+      font-family: var(--font-main);
+      cursor: pointer;
+      user-select: none;
+      transition:
+        transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.22s ease,
+        background 0.22s ease,
+        color 0.2s ease,
+        opacity 0.2s ease;
+    }
+
+    .nav-btn,
+    .primary-btn,
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 600;
+      border-radius: 12px;
+    }
+
+    .nav-btn:focus-visible,
+    .primary-btn:focus-visible,
+    .secondary-btn:focus-visible,
+    .close-btn:focus-visible,
+    .quiz-option:focus-visible,
+    .modal-link-item:focus-visible,
+    .audio-btn:focus-visible {
+      outline: 2px solid #e0566a;
+      outline-offset: 2px;
+    }
+
+    .nav-btn {
+      background: linear-gradient(180deg, #242334 0%, #171622 100%);
+      color: #e2e4ee;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 10px 18px;
+      box-shadow:
+        0 3px 0 #0b0a11,
+        0 6px 14px rgba(0, 0, 0, 0.5);
+    }
+
+    .nav-btn:hover {
+      background: linear-gradient(180deg, #2e2c42 0%, #1f1e2e 100%);
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow:
+        0 4px 0 #0b0a11,
+        0 10px 20px rgba(0, 0, 0, 0.65);
+    }
+
+    .nav-btn:active {
+      transform: translateY(2px);
+      box-shadow:
+        0 1px 0 #0b0a11,
+        0 3px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .nav-btn.donate-btn {
+      background: linear-gradient(180deg, #7c1527 0%, #520b18 100%);
+      color: #ffe3e7;
+      box-shadow:
+        0 3px 0 #2c040b,
+        0 6px 16px rgba(143, 20, 36, 0.4);
+    }
+
+    .nav-btn.donate-btn:hover {
+      background: linear-gradient(180deg, #961a2f 0%, #640e1e 100%);
+      color: #ffffff;
+      box-shadow:
+        0 4px 0 #2c040b,
+        0 10px 22px rgba(196, 30, 58, 0.55);
+    }
+
+    .nav-btn.donate-btn:active {
+      transform: translateY(2px);
+      box-shadow:
+        0 1px 0 #2c040b,
+        0 4px 10px rgba(143, 20, 36, 0.4);
+    }
+
+    .primary-btn {
+      background: linear-gradient(180deg, #b81a32 0%, #7c0d1e 100%);
+      color: #ffffff;
+      font-size: 0.84rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 13px 26px;
+      box-shadow:
+        0 4px 0 #42050e,
+        0 10px 24px rgba(196, 30, 58, 0.45);
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, #cf203b 0%, #901024 100%);
+      transform: translateY(-1px);
+      box-shadow:
+        0 5px 0 #42050e,
+        0 14px 28px rgba(196, 30, 58, 0.62);
+    }
+
+    .primary-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 #42050e,
+        0 4px 12px rgba(196, 30, 58, 0.38);
+    }
+
+    .primary-btn:disabled {
+      background: #2b1318;
+      color: #8c6a71;
+      cursor: not-allowed;
+      box-shadow: 0 2px 0 #14080a;
+    }
+
+    .secondary-btn {
+      background: linear-gradient(180deg, #272538 0%, #191826 100%);
+      color: #dfe2ee;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 12px 20px;
+      box-shadow:
+        0 4px 0 #0c0b13,
+        0 8px 18px rgba(0, 0, 0, 0.52);
+    }
+
+    .secondary-btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, #333047 0%, #222031 100%);
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow:
+        0 5px 0 #0c0b13,
+        0 10px 22px rgba(0, 0, 0, 0.65);
+    }
+
+    .secondary-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 #0c0b13,
+        0 3px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .secondary-btn:disabled {
+      background: #14141d;
+      color: #626678;
+      cursor: not-allowed;
+      box-shadow: 0 2px 0 #09090e;
+      opacity: 0.72;
+    }
+
+    .secondary-btn.timer-running {
+      background: linear-gradient(180deg, #691424 0%, #430a15 100%);
+      color: #ffdce2;
+      box-shadow:
+        0 4px 0 #23040a,
+        0 0 18px rgba(196, 30, 58, 0.45);
+    }
+
+    @keyframes sealPulse {
+      0%, 100% {
+        box-shadow: 0 4px 0 #2d040b, 0 0 14px rgba(196, 30, 58, 0.45);
+      }
+      50% {
+        box-shadow: 0 4px 0 #2d040b, 0 0 28px rgba(220, 38, 68, 0.85);
+      }
+    }
+
+    /* Status Bar: Amulet & Hunger */
+    .sanctuary-hud {
+      max-width: 1240px;
+      margin: 8px auto 18px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .hud-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, #151420 0%, #0b0a12 100%);
+      border-radius: 18px;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        inset 0 -1px 0 rgba(196, 30, 58, 0.14),
+        0 12px 28px rgba(0, 0, 0, 0.65);
+      transition: box-shadow 0.45s ease;
+    }
+
+    .hud-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 20px;
+      right: 20px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(184, 155, 106, 0.45), rgba(196, 30, 58, 0.55), rgba(184, 155, 106, 0.45), transparent);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    .hud-card.frenzy-glow {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 160, 175, 0.12),
+        0 12px 32px rgba(196, 30, 58, 0.35);
+    }
+
+    .amulet-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .amulet-pedestal {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(145deg, #3a2d22, #18141c);
+      box-shadow:
+        inset 0 1px 2px rgba(255, 225, 185, 0.2),
+        0 4px 14px rgba(0, 0, 0, 0.75);
+      flex-shrink: 0;
+    }
+
+    .amulet-icon {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.75) saturate(0.8);
+      transition: all 0.4s ease;
+    }
+
+    .amulet-icon.charged-1 {
+      filter: brightness(0.95) saturate(1.1);
+      box-shadow: 0 0 12px rgba(196, 30, 58, 0.5);
+    }
+
+    .amulet-icon.charged-2 {
+      filter: brightness(1.08) saturate(1.25);
+      box-shadow: 0 0 20px rgba(196, 30, 58, 0.8);
+    }
+
+    .amulet-icon.charged-3 {
+      filter: brightness(1.22) saturate(1.4);
+      box-shadow: 0 0 28px rgba(220, 38, 68, 0.98);
+    }
+
+    .hud-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .hud-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-muted);
+    }
+
+    .hud-value {
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: #f0f1f7;
+    }
+
+    /* Blood Drop Counters */
+    .blood-drops {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #09080f;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    .blood-drop {
+      width: 22px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+      opacity: 0.42;
+      transform: scale(0.92);
+    }
+
+    .blood-drop svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .blood-drop .drop-fill {
+      fill: #1f1926;
+      stroke: #4c3540;
+      stroke-width: 1.5;
+      transition: fill 0.35s ease, stroke 0.35s ease;
+    }
+
+    .blood-drop .drop-shine {
+      fill: rgba(255, 255, 255, 0.08);
+      transition: fill 0.35s ease;
+    }
+
+    .blood-drop.active {
+      opacity: 1;
+      transform: scale(1.08);
+      filter: drop-shadow(0 0 9px rgba(220, 32, 64, 0.85));
+      animation: dropPulse 2.4s ease-in-out infinite;
+    }
+
+    .blood-drop.active .drop-fill {
+      fill: url(#bloodDropGrad);
+      stroke: #ff6b82;
+    }
+
+    .blood-drop.active .drop-shine {
+      fill: rgba(255, 230, 235, 0.55);
+    }
+
+    @keyframes dropPulse {
+      0%, 100% {
+        filter: drop-shadow(0 0 7px rgba(220, 32, 64, 0.75));
+      }
+      50% {
+        filter: drop-shadow(0 0 13px rgba(255, 55, 88, 0.98));
+      }
+    }
+
+    /* Hunger Block */
+    .hunger-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .hunger-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hunger-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--crimson-bright);
+      box-shadow: 0 0 8px var(--crimson-bright);
+      animation: heartBeat 1.8s ease-in-out infinite;
+    }
+
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(0.9); opacity: 0.7; }
+      25% { transform: scale(1.25); opacity: 1; }
+      50% { transform: scale(0.95); opacity: 0.8; }
+      75% { transform: scale(1.15); opacity: 1; }
+    }
+
+    .hunger-status-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hunger-percent {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #f4f5fa;
+    }
+
+    .hunger-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #211f2e;
+      color: var(--gold-muted);
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    .hunger-badge.stage-awakened {
+      background: #3d1826;
+      color: #f5b8c2;
+    }
+
+    .hunger-badge.stage-ravenous {
+      background: #6b1224;
+      color: #ffd3da;
+    }
+
+    .hunger-badge.stage-frenzy {
+      background: #9e152d;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(220, 38, 68, 0.7);
+    }
+
+    .hunger-bar {
+      position: relative;
+      height: 12px;
+      background: #07060b;
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    .hunger-ticks {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: space-evenly;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .hunger-ticks span {
+      width: 1px;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .hunger-fill {
+      position: relative;
+      height: 100%;
+      width: 15%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #540914 0%, #a8162d 65%, #e32746 100%);
+      box-shadow: 0 0 14px rgba(196, 30, 58, 0.65);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hunger-fill::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 1px;
+      bottom: 1px;
+      width: 10px;
+      border-radius: 50%;
+      background: rgba(255, 190, 200, 0.75);
+      filter: blur(2px);
+    }
+
+    /* Main Stage: Flynn on left + Arc Deck on right */
+    .stage {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 8px 24px 48px;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* Flynn Sidebar + Collected Mini Cards */
+    .flynn-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      position: sticky;
+      top: 16px;
+    }
+
+    .speech-bubble {
+      position: relative;
+      background: rgba(13, 13, 21, 0.94);
+      border: 1px solid var(--border-ornate);
+      border-radius: 20px;
+      padding: 16px 20px;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 18px;
+      height: 18px;
+      background: rgba(13, 13, 21, 0.94);
+      border-right: 1px solid var(--border-ornate);
+      border-bottom: 1px solid var(--border-ornate);
+    }
+
+    .bubble-speaker {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--crimson-bright);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .marked-pill {
+      font-size: 0.62rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #4b0c18;
+      color: #ffb6c1;
+      display: none;
+    }
+
+    .marked-pill.visible {
+      display: inline-block;
+    }
+
+    .bubble-text {
+      font-size: 1rem;
+      font-weight: 400;
+      line-height: 1.5;
+      color: #eceef5;
+    }
+
+    .flynn-portrait-wrap {
+      width: 100%;
+      border-radius: 180px 180px 24px 24px;
+      overflow: hidden;
+      border: 1px solid var(--border-ornate);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+      position: relative;
+      aspect-ratio: 3 / 4;
+      background: #0a0a0f;
+    }
+
+    .flynn-portrait {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .flynn-portrait-vignette {
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 -45px 50px rgba(6, 6, 9, 0.9);
+      pointer-events: none;
+    }
+
+    /* Collected Mini Cards under Flynn */
+    .drawn-tray {
+      width: 100%;
+      background: linear-gradient(145deg, #13121c 0%, #0a0910 100%);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        0 10px 24px rgba(0, 0, 0, 0.65);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drawn-tray.has-cards {
+      display: flex;
+    }
+
+    .drawn-tray-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-muted);
+    }
+
+    .drawn-mini-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      align-content: flex-start;
+    }
+
+    .mini-card {
+      width: 64px;
+      height: 92px;
+      border-radius: 8px;
+      background-color: #0b0b12;
+      background-image: var(--card-back-image);
+      background-size: cover;
+      background-position: center;
+      border: 1px solid rgba(184, 155, 106, 0.48);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.75);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      animation: miniCardIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    .mini-card:hover {
+      transform: translateY(-3px) scale(1.04);
+      border-color: var(--crimson-bright);
+      box-shadow: 0 8px 18px rgba(196, 30, 58, 0.45);
+    }
+
+    .mini-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .mini-card-label {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      background: linear-gradient(0deg, rgba(6, 6, 9, 0.96) 0%, rgba(6, 6, 9, 0.75) 75%, transparent 100%);
+      padding: 10px 4px 5px;
+      text-align: center;
+      font-size: 0.56rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+      color: #f0f1f7;
+    }
+
+    @keyframes miniCardIn {
+      from {
+        opacity: 0;
+        transform: translateY(-14px) scale(0.82);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Right Column: Semicircular Arc + Active Reading */
+    .deck-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .arc-stage {
+      position: relative;
+      width: 100%;
+      height: 330px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      user-select: none;
+      overflow: visible;
+    }
+
+    .arc-empty-state {
+      align-self: center;
+      text-align: center;
+      padding: 24px 28px;
+      border-radius: 18px;
+      background: rgba(13, 13, 21, 0.82);
+      border: 1px dashed rgba(184, 155, 106, 0.35);
+      color: var(--silver-dim);
+      font-size: 1rem;
+      max-width: 420px;
+      line-height: 1.5;
+    }
+
+    .arc-card {
+      position: absolute;
+      bottom: 66px;
+      width: 132px;
+      height: 198px;
+      border-radius: 12px;
+      background-color: #0b0b12;
+      background-image: var(--card-back-image);
+      background-size: cover;
+      background-position: center;
+      border: 1px solid rgba(184, 155, 106, 0.45);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
+      cursor: pointer;
+      transform-origin: 50% 135%;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease, opacity 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+    }
+
+    .arc-card:hover {
+      border-color: var(--crimson-bright);
+      box-shadow: 0 18px 36px rgba(196, 30, 58, 0.45);
+      z-index: 20 !important;
+    }
+
+    /* Fly-out animation when drawing a card */
+    .arc-card.flying-out {
+      pointer-events: none;
+      z-index: 60 !important;
+      border-color: #ff6b81;
+      box-shadow: 0 24px 55px rgba(220, 38, 68, 0.85);
+      animation: cardFlyOut 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cardFlyOut {
+      0% {
+        opacity: 1;
+      }
+      45% {
+        transform: translate(0px, -65px) rotate(0deg) scale(1.22);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(0px, -130px) rotate(0deg) scale(1.45);
+        opacity: 0;
+      }
+    }
+
+    /* Shuffle animation */
+    .arc-stage.is-shuffling .arc-card {
+      pointer-events: none;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .arc-card.shuffle-gather {
+      transform: translate(0px, -12px) rotate(0deg) scale(0.95) !important;
+    }
+
+    .arc-card.shuffle-riffle-left {
+      transform: translate(-54px, -22px) rotate(-11deg) scale(0.98) !important;
+    }
+
+    .arc-card.shuffle-riffle-right {
+      transform: translate(54px, -22px) rotate(11deg) scale(0.98) !important;
+    }
+
+    .arc-card-badge {
+      background: linear-gradient(0deg, rgba(6, 6, 9, 0.96) 0%, rgba(6, 6, 9, 0.75) 75%, transparent 100%);
+      padding: 18px 8px 8px;
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--silver);
+    }
+
+    .arc-controls {
+      position: relative;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    .progress-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-muted);
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: #14131d;
+    }
+
+    /* Active Card Reading Panel (Summary below deck) */
+    .reading-panel {
+      width: 100%;
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .reading-art-box {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-ornate);
+      position: relative;
+      background: #09090f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reading-art-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .reading-art-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, rgba(6, 6, 9, 0.85) 0%, transparent 45%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .reading-numeral {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-muted);
+    }
+
+    .reading-content {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .reading-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      border-bottom: 1px solid rgba(184, 155, 106, 0.2);
+      padding-bottom: 10px;
+    }
+
+    .reading-title {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .reading-subtitle {
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-muted);
+    }
+
+    .no-resistance-banner {
+      display: none;
+      background: #5c0f1d;
+      color: #ffd0d7;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .no-resistance-banner.visible {
+      display: inline-block;
+    }
+
+    .reading-lore {
+      font-size: 1.02rem;
+      font-weight: 400;
+      line-height: 1.55;
+      color: var(--silver-dim);
+    }
+
+    .task-box {
+      background: rgba(196, 30, 58, 0.08);
+      border-left: 3px solid var(--crimson-bright);
+      padding: 14px 16px;
+      border-radius: 0 12px 12px 0;
+    }
+
+    .task-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--crimson-bright);
+      margin-bottom: 6px;
+    }
+
+    .task-text {
+      font-size: 1.06rem;
+      font-weight: 500;
+      line-height: 1.55;
+      color: #f4f5fa;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .timer-display {
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--gold-muted);
+      padding: 0 8px;
+    }
+
+    /* Fullscreen-Style Card Reveal Modal */
+    .card-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 3, 6, 0.92);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 150;
+    }
+
+    .card-modal-backdrop.open {
+      display: flex;
+      animation: fadeBackdrop 0.28s ease;
+    }
+
+    @keyframes fadeBackdrop {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .card-modal-shell {
+      max-width: 960px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 28px 32px;
+      position: relative;
+      animation: modalCardPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes modalCardPop {
+      from {
+        opacity: 0;
+        transform: translateY(28px) scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .card-modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 10;
+    }
+
+    .card-modal-layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 30px;
+      align-items: center;
+    }
+
+    .card-modal-art {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      perspective: 1200px;
+      cursor: pointer;
+    }
+
+    .card-flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card-flip-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-flip-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(184, 155, 106, 0.48);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85), 0 0 30px rgba(196, 30, 58, 0.25);
+      background: #09090f;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .card-flip-front {
+      transform: rotateY(180deg);
+    }
+
+    .card-flip-face img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-modal-title {
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+      line-height: 1.15;
+    }
+
+    /* Modals (Quiz, Donate, About) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 3, 6, 0.86);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      max-width: 600px;
+      width: 100%;
+      padding: 22px 26px;
+      position: relative;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(184, 155, 106, 0.2);
+      padding-bottom: 10px;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.38rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #fff;
+    }
+
+    .close-btn {
+      background: #232133;
+      color: #e4e6f0;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 0 #0b0a11;
+    }
+
+    .close-btn:hover {
+      background: #8f1424;
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .close-btn:active {
+      transform: translateY(1px);
+    }
+
+    .modal-body p {
+      font-size: 1.02rem;
+      line-height: 1.6;
+      margin-bottom: 12px;
+      color: var(--silver);
+    }
+
+    .quiz-intro {
+      font-size: 0.94rem !important;
+      color: var(--silver-dim) !important;
+      margin-bottom: 14px !important;
+    }
+
+    .quiz-progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-muted);
+    }
+
+    .quiz-question-text {
+      font-size: 1.08rem !important;
+      font-weight: 600;
+      color: #ffffff !important;
+      margin-bottom: 14px !important;
+    }
+
+    .quiz-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #222031 0%, #171622 100%);
+      color: #e2e4ef;
+      font-size: 0.96rem;
+      font-weight: 500;
+      line-height: 1.45;
+      box-shadow: 0 3px 0 #0b0a11;
+    }
+
+    .quiz-option-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: #312d45;
+      color: var(--gold-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .quiz-option:hover {
+      background: linear-gradient(180deg, #681322 0%, #460a15 100%);
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 #23040a;
+    }
+
+    .quiz-option:hover .quiz-option-letter {
+      background: #961a2f;
+      color: #fff;
+    }
+
+    .quiz-option:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0b0a11;
+    }
+
+    .quiz-result-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .modal-links {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .modal-link-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #222031 0%, #171622 100%);
+      color: #e2e4ef;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      box-shadow: 0 3px 0 #0b0a11;
+    }
+
+    .modal-link-item:hover {
+      background: linear-gradient(180deg, #681322 0%, #460a15 100%);
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 #23040a;
+    }
+
+    /* Tablet & Mobile Responsiveness */
+    @media (max-width: 920px) {
+      .sanctuary-hud {
+        grid-template-columns: 1fr;
+      }
+      .stage {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .flynn-column {
+        position: static;
+        width: 100%;
+        display: grid;
+        grid-template-columns: 112px 1fr;
+        align-items: center;
+        gap: 14px;
+      }
+      .flynn-portrait-wrap {
+        order: -1;
+        border-radius: 16px;
+        aspect-ratio: 3 / 4;
+      }
+      .speech-bubble::after {
+        display: none;
+      }
+      .drawn-tray {
+        grid-column: 1 / -1;
+      }
+      .reading-panel {
+        grid-template-columns: 1fr;
+      }
+      .reading-art-box {
+        max-width: 240px;
+        margin: 0 auto;
+      }
+      .arc-stage {
+        height: 280px;
+      }
+      .arc-card {
+        bottom: 52px;
+        width: 108px;
+        height: 162px;
+      }
+      .card-modal-layout {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .card-modal-art {
+        max-width: 230px;
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 16px 14px 8px;
+        gap: 12px;
+      }
+      .brand-title {
+        font-size: 1.48rem;
+      }
+      .header-right {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .audio-bar {
+        justify-content: space-between;
+      }
+      .nav-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .nav-btn {
+        padding: 10px 8px;
+        font-size: 0.74rem;
+      }
+      .sanctuary-hud {
+        padding: 0 14px;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .hud-card {
+        padding: 12px 14px;
+        gap: 10px;
+      }
+      .amulet-pedestal {
+        width: 44px;
+        height: 44px;
+      }
+      .blood-drops {
+        gap: 7px;
+        padding: 5px 10px;
+      }
+      .blood-drop {
+        width: 18px;
+        height: 23px;
+      }
+      .stage {
+        padding: 6px 14px 36px;
+        gap: 16px;
+      }
+      .flynn-column {
+        grid-template-columns: 88px 1fr;
+        gap: 12px;
+      }
+      .speech-bubble {
+        padding: 12px 14px;
+        border-radius: 16px;
+      }
+      .bubble-text {
+        font-size: 0.92rem;
+      }
+      .mini-card {
+        width: 54px;
+        height: 78px;
+      }
+      .arc-stage {
+        height: 225px;
+      }
+      .arc-card {
+        bottom: 40px;
+        width: 84px;
+        height: 126px;
+        border-radius: 10px;
+      }
+      .arc-card-badge {
+        font-size: 0.58rem;
+        padding: 12px 4px 6px;
+      }
+      .arc-controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .arc-controls .primary-btn {
+        grid-column: 1 / -1;
+        width: 100%;
+      }
+      .arc-controls .progress-pill {
+        grid-column: 1 / -1;
+        text-align: center;
+      }
+      .gothic-frame {
+        border-width: 12px;
+      }
+      .reading-panel {
+        padding: 14px 16px;
+        gap: 16px;
+      }
+      .reading-art-box {
+        max-width: 185px;
+      }
+      .reading-title {
+        font-size: 1.38rem;
+      }
+      .card-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+      .card-actions .secondary-btn {
+        width: 100%;
+      }
+      .timer-display {
+        text-align: center;
+      }
+      .modal-card,
+      .card-modal-shell {
+        padding: 18px 16px;
+      }
+      .modal-title {
+        font-size: 1.2rem;
+      }
+      .card-modal-title {
+        font-size: 1.55rem;
+      }
+      .card-modal-art {
+        max-width: 180px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Shared SVG Gradient for Blood Drops -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <linearGradient id="bloodDropGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ff4d6a" />
+        <stop offset="45%" stop-color="#c41e3a" />
+        <stop offset="100%" stop-color="#610715" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Hidden Audio File Input & Element -->
+  <audio id="bgAudio" loop preload="auto"></audio>
+  <input type="file" id="audioFileInput" accept="audio/*" style="display:none;" />
+
+  <header>
+    <div class="brand">
+      <span class="brand-eyebrow">Sanctuary of Master Flynn</span>
+      <h1 class="brand-title" id="deckName">Card Deck</h1>
+      <p class="deck-description" id="deckDescription"></p>
+    </div>
+    <div class="header-right">
+      <div class="audio-bar" aria-label="Sound Controls">
+        <button class="audio-btn" id="audioToggleBtn" onclick="toggleAudio()">▶ Sound</button>
+        <button class="audio-btn icon-only" id="muteBtn" onclick="toggleMute()" title="Mute / Unmute">🔊</button>
+        <input class="volume-slider" id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.55" oninput="setAudioVolume(this.value)" title="Volume" />
+        <button class="audio-btn" onclick="document.getElementById('audioFileInput').click()" title="Load custom audio file">+ Audio</button>
+      </div>
+      <nav class="nav-actions">
+        <button class="nav-btn" onclick="openModal('quizModal')">Quiz</button>
+        <button class="nav-btn" onclick="openModal('aboutModal')">About</button>
+        <button class="nav-btn donate-btn" onclick="openModal('donateModal')">Donate</button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="sanctuary-hud">
+    <div class="hud-card" id="amuletCard">
+      <div class="amulet-left">
+        <div class="amulet-pedestal">
+          <img id="amuletImg" class="amulet-icon" src="__CARD_DECK_ASSET_BASE__amulet.jpg" alt="Blood Amulet" />
+        </div>
+        <div class="hud-meta">
+          <div class="hud-label">Blood Amulet</div>
+          <div class="hud-value" id="amuletStatusText">0 / 3 Drops</div>
+        </div>
+      </div>
+      <div class="blood-drops" aria-label="Blood Amulet Charges">
+        <span class="blood-drop" id="pip1" title="Blood Drop 1">
+          <svg viewBox="0 0 24 32">
+            <path class="drop-fill" d="M12 2 C12 2 3 13.5 3 20.5 C3 26 7 30 12 30 C17 30 21 26 21 20.5 C21 13.5 12 2 12 2 Z"/>
+            <path class="drop-shine" d="M8.5 17 C7.5 19.5 7.5 22.5 9 24.5 C9.6 25.3 10.6 25 10.3 24 C9.3 21.8 9.4 19.4 10.1 17.5 C10.4 16.6 8.9 16.1 8.5 17 Z"/>
+          </svg>
+        </span>
+        <span class="blood-drop" id="pip2" title="Blood Drop 2">
+          <svg viewBox="0 0 24 32">
+            <path class="drop-fill" d="M12 2 C12 2 3 13.5 3 20.5 C3 26 7 30 12 30 C17 30 21 26 21 20.5 C21 13.5 12 2 12 2 Z"/>
+            <path class="drop-shine" d="M8.5 17 C7.5 19.5 7.5 22.5 9 24.5 C9.6 25.3 10.6 25 10.3 24 C9.3 21.8 9.4 19.4 10.1 17.5 C10.4 16.6 8.9 16.1 8.5 17 Z"/>
+          </svg>
+        </span>
+        <span class="blood-drop" id="pip3" title="Blood Drop 3">
+          <svg viewBox="0 0 24 32">
+            <path class="drop-fill" d="M12 2 C12 2 3 13.5 3 20.5 C3 26 7 30 12 30 C17 30 21 26 21 20.5 C21 13.5 12 2 12 2 Z"/>
+            <path class="drop-shine" d="M8.5 17 C7.5 19.5 7.5 22.5 9 24.5 C9.6 25.3 10.6 25 10.3 24 C9.3 21.8 9.4 19.4 10.1 17.5 C10.4 16.6 8.9 16.1 8.5 17 Z"/>
+          </svg>
+        </span>
+      </div>
+    </div>
+
+    <div class="hud-card" id="hungerCard">
+      <div class="hunger-wrap">
+        <div class="hunger-top">
+          <div class="hunger-title-row">
+            <span class="pulse-dot" id="hungerPulse"></span>
+            <span class="hud-label">Flynn’s Hunger</span>
+          </div>
+          <div class="hunger-status-wrap">
+            <span class="hunger-percent" id="hungerPercent">15%</span>
+            <span class="hunger-badge" id="hungerBadge">Composed</span>
+          </div>
+        </div>
+        <div class="hunger-bar">
+          <div class="hunger-ticks">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="hunger-fill" id="hungerFill"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="stage">
+    <!-- Left Sidebar: Flynn Portrait + Speech Bubble + Collected Mini Cards -->
+    <aside class="flynn-column">
+      <div class="speech-bubble">
+        <div class="bubble-speaker">
+          <span>Master Flynn</span>
+          <span class="marked-pill" id="markedPill">Blood Marked</span>
+        </div>
+        <p class="bubble-text" id="flynnQuote">
+          “Choose a card from the arc, little one. Once turned, you owe the night whatever it asks of you.”
+        </p>
+      </div>
+      <div class="flynn-portrait-wrap">
+        <img class="flynn-portrait" src="__CARD_DECK_ASSET_BASE__vampire.jpg" alt="Master Flynn" />
+        <div class="flynn-portrait-vignette"></div>
+      </div>
+      <div class="drawn-tray" id="drawnTray">
+        <div class="drawn-tray-header">
+          <span>Claimed Cards</span>
+          <span id="drawnCountBadge">0</span>
+        </div>
+        <div class="drawn-mini-grid" id="drawnMiniGrid"></div>
+      </div>
+    </aside>
+
+    <!-- Right Column: Semicircular Arc + Active Card Panel -->
+    <section class="deck-zone">
+      <div class="arc-stage" id="arcStage"></div>
+
+      <div class="arc-controls">
+        <button class="primary-btn" id="drawArcBtn" onclick="drawRandomUnopened()">✦ Draw from the Arc</button>
+        <button class="secondary-btn" onclick="shuffleDeck()">Shuffle Deck</button>
+        <span class="progress-pill" id="progressPill">0 / 0 Opened</span>
+      </div>
+
+      <article class="reading-panel gothic-frame" id="readingPanel">
+        <div class="reading-art-box">
+          <img id="readingArt" src="__CARD_DECK_ASSET_BASE__card_cover.jpg" alt="Card Art" />
+          <div class="reading-art-overlay">
+            <span class="reading-numeral" id="readingNumeral">THE ARC AWAITS</span>
+          </div>
+        </div>
+
+        <div class="reading-content">
+          <div class="reading-header">
+            <div>
+              <h2 class="reading-title" id="readingTitle">Draw Your First Card</h2>
+              <div class="reading-subtitle" id="readingSubtitle">Draw a card to reveal its task</div>
+            </div>
+            <span class="no-resistance-banner" id="noResistanceBanner">No Resistance — Command Locked</span>
+          </div>
+
+          <p class="reading-lore" id="readingLore">
+            Click any card or let fate draw one for you. Reveal tonight’s scene and assignment.
+          </p>
+
+          <div class="task-box">
+            <div class="task-label" id="taskLabel">Tonight’s Assignment</div>
+            <div class="task-text" id="taskText">
+              The table is set. Reach out and turn the first card when you are ready to obey.
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <button class="secondary-btn" id="veilBtn" onclick="veilInShadow()" disabled>Veil in Shadow (1 Drop)</button>
+            <button class="secondary-btn" id="timerBtn" onclick="startHoldTimer()" disabled>30s Hold Timer</button>
+            <span class="timer-display" id="timerDisplay"></span>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- FULLSCREEN-STYLE CARD REVEAL MODAL -->
+  <div class="card-modal-backdrop" id="cardModal">
+    <div class="card-modal-shell gothic-frame">
+      <button class="close-btn card-modal-close" onclick="closeCardModal()" aria-label="Close card">✕</button>
+      <div class="card-modal-layout">
+        <div class="card-modal-art" onclick="document.getElementById('cardFlipInner').classList.toggle('is-flipped')" title="Click to flip">
+          <div class="card-flip-inner" id="cardFlipInner">
+            <div class="card-flip-face card-flip-back">
+              <img src="__CARD_DECK_ASSET_BASE__card_cover.jpg" alt="Card Back" />
+            </div>
+            <div class="card-flip-face card-flip-front">
+              <img id="modalCardArt" src="__CARD_DECK_ASSET_BASE__card_cover.jpg" alt="Drawn Card" />
+              <div class="reading-art-overlay">
+                <span class="reading-numeral" id="modalCardNumeral">CARD I</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="reading-content">
+          <div class="reading-header">
+            <div>
+              <h2 class="card-modal-title" id="modalCardTitle">The Fang</h2>
+              <div class="reading-subtitle" id="modalCardSubtitle">First Bite &amp; Stillness</div>
+            </div>
+            <span class="no-resistance-banner" id="modalNoResistanceBanner">No Resistance — Command Locked</span>
+          </div>
+
+          <p class="reading-lore" id="modalCardLore"></p>
+
+          <div class="task-box">
+            <div class="task-label" id="modalTaskLabel">Tonight’s Assignment</div>
+            <div class="task-text" id="modalTaskText"></div>
+          </div>
+
+          <div class="card-actions">
+            <button class="secondary-btn" id="modalVeilBtn" onclick="veilInShadow()" disabled>Veil in Shadow (1 Drop)</button>
+            <button class="secondary-btn" id="modalTimerBtn" onclick="startHoldTimer()">30s Hold Timer</button>
+            <span class="timer-display" id="modalTimerDisplay"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ MODAL -->
+  <div class="modal-backdrop" id="quizModal" onclick="backdropClose(event, 'quizModal')">
+    <div class="modal-card gothic-frame">
+      <div class="modal-top">
+        <h3 class="modal-title">What Kind of Muse Are You?</h3>
+        <button class="close-btn" onclick="closeModal('quizModal')">✕</button>
+      </div>
+      <div class="modal-body" id="quizBody"></div>
+    </div>
+  </div>
+
+  <!-- ABOUT MODAL -->
+  <div class="modal-backdrop" id="aboutModal" onclick="backdropClose(event, 'aboutModal')">
+    <div class="modal-card gothic-frame">
+      <div class="modal-top">
+        <h3 class="modal-title">About the Sanctuary</h3>
+        <button class="close-btn" onclick="closeModal('aboutModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p><strong id="aboutDeckName">Card Deck</strong> is an interactive card deck created by <strong>Master Flynn</strong>.</p>
+        <p id="aboutDeckDescription"></p>
+        <p>Draw any card to reveal its task. Gather blood drops in the Blood Amulet to choose a softened version when you need one.</p>
+        <div class="modal-links" id="aboutLinks"></div>
+        <p style="margin-top: 14px; font-size: 0.92rem; color: var(--silver-dim);">⚠️ Strictly for consenting adults (18+).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- DONATE MODAL -->
+  <div class="modal-backdrop" id="donateModal" onclick="backdropClose(event, 'donateModal')">
+    <div class="modal-card gothic-frame">
+      <div class="modal-top">
+        <h3 class="modal-title">Leave a Tribute</h3>
+        <button class="close-btn" onclick="closeModal('donateModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>Enjoying the dark? Your tribute directly funds new illustrated decks, voiced nocturnal rituals, and future editions of <em id="donateDeckName">this card deck</em>.</p>
+        <div class="modal-links" id="donateLinks"></div>
+      </div>
+    </div>
+  </div>
+
+  <script id="cardDeckData" type="application/json">__CARD_DECK_CONFIG__</script>
+  <script>
+    const CARD_DECK_CONFIG = JSON.parse(document.getElementById("cardDeckData").textContent || "{}");
+    const DEFAULT_CARD_BACK = "__CARD_DECK_ASSET_BASE__card_cover.jpg";
+    const CARD_BACK_URL = CARD_DECK_CONFIG.cardBackUrl || DEFAULT_CARD_BACK;
+    document.documentElement.style.setProperty("--card-back-image", `url("${CARD_BACK_URL}")`);
+    function setCardArt(image, url) {
+      image.onerror = () => {
+        image.onerror = null;
+        image.src = CARD_BACK_URL;
+      };
+      image.src = url || CARD_BACK_URL;
+    }
+    setCardArt(document.getElementById("readingArt"), CARD_BACK_URL);
+    setCardArt(document.getElementById("modalCardArt"), CARD_BACK_URL);
+    setCardArt(document.querySelector(".card-flip-back img"), CARD_BACK_URL);
+    document.documentElement.dataset.cardDeckId = CARD_DECK_CONFIG.id || "";
+    document.title = `${CARD_DECK_CONFIG.name || "Card Deck"} — Master Flynn`;
+    document.getElementById("deckName").textContent = CARD_DECK_CONFIG.name || "Card Deck";
+    document.getElementById("deckDescription").textContent = CARD_DECK_CONFIG.description || "";
+    document.getElementById("aboutDeckName").textContent = CARD_DECK_CONFIG.name || "Card Deck";
+    document.getElementById("aboutDeckDescription").textContent = CARD_DECK_CONFIG.description || "";
+    document.getElementById("donateDeckName").textContent = CARD_DECK_CONFIG.name || "this card deck";
+
+    const SANCTUARY_CONFIG = {
+      siteUrl: "https://www.gayart.studio",
+      fetlifeUrl: "https://fetlife.com/Maitre_Flynn",
+      itchCollectionUrl: "https://flynn-egan.itch.io/",
+      quizExternalUrl: "https://www.gayart.studio/archetype",
+      donateUrl: "https://throne.com/flynnegan",
+      audioUrl: CARD_DECK_CONFIG.audioUrl || "__CARD_DECK_ASSET_BASE__ambient.mp3"
+    };
+
+    const BLOOD_DECK = CARD_DECK_CONFIG.cards.map((card, index) => ({
+      id: index + 1,
+      numeral: String(index + 1).padStart(2, "0"),
+      title: `Card ${index + 1}`,
+      subtitle: `Card ${index + 1} of ${CARD_DECK_CONFIG.cards.length}`,
+      artUrl: card.imageUrl,
+      grantsCharge: false,
+      marksTarget: (index + 1) % 6 === 0,
+      lore: "",
+      task: card.task,
+      softTask: card.softTask
+    }));
+
+    let openedIds = new Set();
+    let collectedCards = [];
+    let activeCard = null;
+    let pendingClaimCard = null;
+    let amuletCharges = 0;
+    let hunger = 15;
+    let isMarked = false;
+    let noResistanceTriggered = false;
+    let currentNoResistance = false;
+    let currentVeiled = false;
+    let timerInterval = null;
+    let isAnimating = false;
+
+    /* ---------------- AUDIO SYSTEM ---------------- */
+    const bgAudio = document.getElementById("bgAudio");
+    let audioCtx = null;
+    let ambientNodes = null;
+    let isAudioPlaying = false;
+    let isMuted = false;
+    let audioVolume = 0.55;
+
+    if (SANCTUARY_CONFIG.audioUrl) {
+      bgAudio.src = SANCTUARY_CONFIG.audioUrl;
+    }
+    bgAudio.volume = audioVolume;
+
+    document.getElementById("audioFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      stopProceduralAmbient();
+      bgAudio.src = url;
+      bgAudio.muted = isMuted;
+      bgAudio.volume = audioVolume;
+      bgAudio.play().then(() => {
+        isAudioPlaying = true;
+        updateAudioUI();
+      }).catch(() => {});
+    });
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function startProceduralAmbient() {
+      const ctx = ensureAudioCtx();
+      if (!ctx || ambientNodes) return;
+
+      const master = ctx.createGain();
+      master.gain.value = isMuted ? 0 : audioVolume * 0.14;
+      master.connect(ctx.destination);
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 340;
+      filter.connect(master);
+
+      const osc1 = ctx.createOscillator();
+      osc1.type = "sine";
+      osc1.frequency.value = 55; // A1 deep drone
+      osc1.connect(filter);
+
+      const osc2 = ctx.createOscillator();
+      osc2.type = "triangle";
+      osc2.frequency.value = 82.41; // E2 fifth
+      const g2 = ctx.createGain();
+      g2.gain.value = 0.35;
+      osc2.connect(g2);
+      g2.connect(filter);
+
+      osc1.start();
+      osc2.start();
+      ambientNodes = { osc1, osc2, master };
+    }
+
+    function stopProceduralAmbient() {
+      if (!ambientNodes) return;
+      try {
+        ambientNodes.osc1.stop();
+        ambientNodes.osc2.stop();
+      } catch (e) {}
+      ambientNodes = null;
+    }
+
+    let noiseBuffer = null;
+
+    function getNoiseBuffer(ctx) {
+      if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) {
+        return noiseBuffer;
+      }
+      const length = Math.floor(ctx.sampleRate * 1.2);
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < length; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + white * 0.029;
+        b1 = 0.985 * b1 + white * 0.032;
+        b2 = 0.950 * b2 + white * 0.048;
+        data[i] = (b0 + b1 + b2 + white * 0.35) * 0.65;
+      }
+      noiseBuffer = buffer;
+      return buffer;
+    }
+
+    function triggerPaperRustle(ctx, startTime, duration, freqStart, freqEnd, peakGain, qVal = 1.6) {
+      const src = ctx.createBufferSource();
+      src.buffer = getNoiseBuffer(ctx);
+
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(650, startTime);
+
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.Q.setValueAtTime(qVal, startTime);
+      bp.frequency.setValueAtTime(freqStart, startTime);
+      bp.frequency.exponentialRampToValueAtTime(freqEnd, startTime + duration);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.linearRampToValueAtTime(peakGain, startTime + duration * 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+      src.connect(hp);
+      hp.connect(bp);
+      bp.connect(gain);
+      gain.connect(ctx.destination);
+
+      const offset = Math.random() * 0.5;
+      src.start(startTime, offset, duration + 0.02);
+    }
+
+    function playSfx(type) {
+      if (isMuted) return;
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const vol = Math.max(0.05, audioVolume);
+
+      if (type === "draw") {
+        // Crisp single card slide / paper whoosh
+        triggerPaperRustle(ctx, now, 0.22, 1300, 2900, 0.24 * vol, 1.3);
+      } else if (type === "shuffle") {
+        // Soft gather rustle
+        triggerPaperRustle(ctx, now, 0.18, 1100, 1900, 0.16 * vol, 1.1);
+        // Rapid riffle like flipping pages / card edges
+        const flickCount = 12;
+        for (let i = 0; i < flickCount; i++) {
+          const t = now + 0.16 + i * 0.042 + (Math.random() * 0.01);
+          const fStart = 1800 + Math.random() * 900;
+          const fEnd = fStart * (0.75 + Math.random() * 0.45);
+          triggerPaperRustle(ctx, t, 0.055, fStart, fEnd, (0.18 + Math.random() * 0.08) * vol, 2.0);
+        }
+        // Final fan-out paper whoosh
+        triggerPaperRustle(ctx, now + 0.72, 0.24, 1500, 2700, 0.2 * vol, 1.2);
+      }
+    }
+
+    function toggleAudio() {
+      if (isAudioPlaying) {
+        bgAudio.pause();
+        stopProceduralAmbient();
+        isAudioPlaying = false;
+      } else {
+        if (bgAudio.src) {
+          bgAudio.muted = isMuted;
+          bgAudio.volume = audioVolume;
+          bgAudio.play().catch(() => {});
+        } else {
+          startProceduralAmbient();
+        }
+        isAudioPlaying = true;
+      }
+      updateAudioUI();
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      bgAudio.muted = isMuted;
+      if (ambientNodes) {
+        ambientNodes.master.gain.value = isMuted ? 0 : audioVolume * 0.14;
+      }
+      updateAudioUI();
+    }
+
+    function setAudioVolume(val) {
+      audioVolume = parseFloat(val);
+      bgAudio.volume = audioVolume;
+      if (ambientNodes && !isMuted) {
+        ambientNodes.master.gain.value = audioVolume * 0.14;
+      }
+      if (audioVolume === 0 && !isMuted) {
+        isMuted = true;
+      } else if (audioVolume > 0 && isMuted) {
+        isMuted = false;
+        bgAudio.muted = false;
+      }
+      updateAudioUI();
+    }
+
+    function updateAudioUI() {
+      const toggleBtn = document.getElementById("audioToggleBtn");
+      toggleBtn.textContent = isAudioPlaying ? "❚❚ Sound" : "▶ Sound";
+      toggleBtn.classList.toggle("playing", isAudioPlaying);
+      document.getElementById("muteBtn").textContent = isMuted ? "🔇" : "🔊";
+    }
+
+    /* ---------------- DECK & ANIMATIONS ---------------- */
+    function renderArc() {
+      const arc = document.getElementById("arcStage");
+      arc.innerHTML = "";
+
+      // Only unopened cards remain in the arc
+      const remainingCards = BLOOD_DECK.filter(c => !openedIds.has(c.id));
+
+      if (remainingCards.length === 0) {
+        arc.innerHTML = `
+          <div class="arc-empty-state">
+            All ${BLOOD_DECK.length} cards have been drawn and placed beneath Master Flynn.<br>
+            Click <strong>Shuffle Deck</strong> to gather them back into the arc.
+          </div>
+        `;
+        document.getElementById("drawArcBtn").disabled = true;
+        return;
+      }
+
+      document.getElementById("drawArcBtn").disabled = false;
+
+      const total = remainingCards.length;
+      const mid = (total - 1) / 2;
+
+      const stageWidth = arc.clientWidth || window.innerWidth;
+      const isCompact = window.innerWidth <= 600;
+      const isTablet = window.innerWidth <= 920;
+      const density = Math.min(1, Math.max(0, (BLOOD_DECK.length - 8) / 24));
+      const preferredWidth = isCompact ? 84 : (isTablet ? 108 : 132);
+      const minimumWidth = isCompact ? 48 : (isTablet ? 64 : 72);
+      const cardWidth = Math.round(preferredWidth - density * (preferredWidth - minimumWidth));
+      const maxAngle = isCompact ? 96 : (isTablet ? 110 : 120);
+      const angleStep = total > 1
+        ? Math.min(isCompact ? 7 : (isTablet ? 8.5 : 9.5), maxAngle / (total - 1))
+        : 0;
+      const outerAngle = angleStep * (total - 1) / 2;
+      const outerAngleRadians = outerAngle * Math.PI / 180;
+      const cardHeight = cardWidth * 1.5;
+      const projectedWidth = cardWidth * Math.cos(outerAngleRadians) + cardHeight * Math.sin(outerAngleRadians);
+      const originShift = cardHeight * 0.85 * Math.sin(outerAngleRadians);
+      const rotationAllowance = 2 * (originShift + (projectedWidth - cardWidth) / 2);
+      const maxSpread = total > 1
+        ? Math.max(0, (stageWidth - cardWidth - 24 - rotationAllowance) / (total - 1))
+        : 0;
+      const spreadX = Math.min(isCompact ? 42 : (isTablet ? 58 : 74), maxSpread);
+      const maxArcDrop = isCompact ? 56 : (isTablet ? 76 : 96);
+      const arcDrop = Math.min(maxArcDrop, 44 + (total - 8) * 2);
+      const dropFactor = mid > 0 ? arcDrop / (mid * mid) : 0;
+
+      remainingCards.forEach((card, index) => {
+        const el = document.createElement("div");
+        el.className = "arc-card";
+        el.dataset.cardId = card.id;
+        const offset = index - mid;
+        const angle = offset * angleStep;
+        const translateX = offset * spreadX;
+        const translateY = Math.abs(offset) * Math.abs(offset) * dropFactor;
+        el.style.width = `${cardWidth}px`;
+        el.style.height = `${Math.round(cardWidth * 1.5)}px`;
+        el.style.transform = `translate(${translateX}px, ${translateY}px) rotate(${angle}deg)`;
+        el.style.zIndex = 10 + index;
+
+        const badge = document.createElement("div");
+        badge.className = "arc-card-badge";
+        badge.textContent = `Card ${card.numeral}`;
+        el.appendChild(badge);
+        el.onclick = () => drawCardFromArc(card, el);
+        arc.appendChild(el);
+      });
+    }
+
+    function drawCardFromArc(card, cardEl) {
+      if (isAnimating) return;
+      isAnimating = true;
+      playSfx("draw");
+
+      if (cardEl) {
+        cardEl.classList.add("flying-out");
+        setTimeout(() => {
+          isAnimating = false;
+          selectCard(card, true);
+        }, 460);
+      } else {
+        isAnimating = false;
+        selectCard(card, true);
+      }
+    }
+
+    function selectCard(card, openModalReveal = true) {
+      clearTimer();
+      activeCard = card;
+      currentVeiled = false;
+
+      const wasNew = !openedIds.has(card.id);
+      openedIds.add(card.id);
+
+      if (wasNew) {
+        pendingClaimCard = card;
+      } else {
+        pendingClaimCard = null;
+      }
+
+      if (wasNew) {
+        hunger = Math.min(100, hunger + 15);
+        if (card.grantsCharge || openedIds.size % 2 === 0) {
+          amuletCharges = Math.min(3, amuletCharges + 1);
+        }
+      }
+
+      // Check No Resistance rare trigger (once per deck, after at least 3 cards)
+      currentNoResistance = false;
+      if (wasNew && !noResistanceTriggered && openedIds.size >= 3 && Math.random() < 0.45) {
+        noResistanceTriggered = true;
+        currentNoResistance = true;
+      }
+
+      // Flynn quote logic
+      let quote = "";
+      if (currentNoResistance) {
+        quote = "“No hiding in the shadows this time. You will take this command exactly as given.”";
+      } else if (isMarked && wasNew) {
+        quote = "“The mark at your throat is still fresh, and already you reach for another card...”";
+      } else if (hunger >= 100) {
+        quote = "“You don’t choose the pace anymore. Just breathe and accept.”";
+      } else if (hunger >= 55) {
+        quote = "“Look at you lingering at my table. Keep going as I like watching your composure slip.”";
+      } else {
+        quote = `“${card.title}. Read it slowly, and follow through before you touch the deck again.”`;
+      }
+
+      if (card.marksTarget) {
+        isMarked = true;
+      }
+
+      updateReadingPanel(card);
+      updateHUD(quote);
+      renderArc();
+
+      if (openModalReveal) {
+        openCardModal(card);
+      }
+    }
+
+    function openCardModal(card) {
+      document.getElementById("modalCardNumeral").textContent = `CARD ${card.numeral}`;
+      document.getElementById("modalCardTitle").textContent = card.title;
+      document.getElementById("modalCardSubtitle").textContent = card.subtitle;
+      document.getElementById("modalCardLore").textContent = card.lore;
+      document.getElementById("modalCardLore").hidden = !card.lore;
+      document.getElementById("modalTaskLabel").textContent = currentVeiled ? "Veiled Assignment (Softened)" : "Tonight’s Assignment";
+      document.getElementById("modalTaskText").textContent = currentVeiled ? card.softTask : card.task;
+
+      const modalArt = document.getElementById("modalCardArt");
+      setCardArt(modalArt, card.artUrl);
+
+      document.getElementById("modalNoResistanceBanner").classList.toggle("visible", currentNoResistance);
+
+      const modalVeilBtn = document.getElementById("modalVeilBtn");
+      modalVeilBtn.disabled = currentNoResistance || amuletCharges < 1 || currentVeiled;
+
+      const flipInner = document.getElementById("cardFlipInner");
+      flipInner.classList.remove("is-flipped");
+      document.getElementById("cardModal").classList.add("open");
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          flipInner.classList.add("is-flipped");
+        }, 120);
+      });
+    }
+
+    function closeCardModal() {
+      document.getElementById("cardModal").classList.remove("open");
+
+      if (pendingClaimCard) {
+        if (!collectedCards.some(c => c.id === pendingClaimCard.id)) {
+          collectedCards.push(pendingClaimCard);
+          renderCollectedTray();
+        }
+        pendingClaimCard = null;
+      }
+    }
+
+    function renderCollectedTray() {
+      const tray = document.getElementById("drawnTray");
+      const grid = document.getElementById("drawnMiniGrid");
+      const countBadge = document.getElementById("drawnCountBadge");
+
+      tray.classList.toggle("has-cards", collectedCards.length > 0);
+      countBadge.textContent = collectedCards.length;
+      grid.innerHTML = "";
+
+      collectedCards.forEach(card => {
+        const el = document.createElement("div");
+        el.className = "mini-card";
+        el.title = `${card.numeral} · ${card.title}`;
+        const image = document.createElement("img");
+        image.alt = `Card ${card.numeral}`;
+        setCardArt(image, card.artUrl);
+        const label = document.createElement("div");
+        label.className = "mini-card-label";
+        label.textContent = `Card ${card.numeral}`;
+        el.append(image, label);
+        el.onclick = () => {
+          activeCard = card;
+          updateReadingPanel(card);
+          openCardModal(card);
+        };
+        grid.appendChild(el);
+      });
+    }
+
+    function updateReadingPanel(card) {
+      document.getElementById("readingNumeral").textContent = `CARD ${card.numeral}`;
+      document.getElementById("readingTitle").textContent = card.title;
+      document.getElementById("readingSubtitle").textContent = card.subtitle;
+      document.getElementById("readingLore").textContent = card.lore;
+      document.getElementById("readingLore").hidden = !card.lore;
+      document.getElementById("taskLabel").textContent = currentVeiled ? "Veiled Assignment (Softened)" : "Tonight’s Assignment";
+      document.getElementById("taskText").textContent = currentVeiled ? card.softTask : card.task;
+
+      const artImg = document.getElementById("readingArt");
+      setCardArt(artImg, card.artUrl);
+
+      const nrBanner = document.getElementById("noResistanceBanner");
+      nrBanner.classList.toggle("visible", currentNoResistance);
+
+      const veilBtn = document.getElementById("veilBtn");
+      veilBtn.disabled = currentNoResistance || amuletCharges < 1 || currentVeiled;
+
+      document.getElementById("timerBtn").disabled = false;
+    }
+
+    function updateHUD(customQuote) {
+      if (customQuote) {
+        document.getElementById("flynnQuote").textContent = customQuote;
+      }
+
+      // Amulet
+      document.getElementById("amuletStatusText").textContent = `${amuletCharges} / 3 Drops`;
+      [1, 2, 3].forEach(n => {
+        document.getElementById("pip" + n).classList.toggle("active", amuletCharges >= n);
+      });
+
+      const amuletImg = document.getElementById("amuletImg");
+      amuletImg.className = "amulet-icon" + (amuletCharges > 0 ? ` charged-${amuletCharges}` : "");
+
+      // Hunger
+      document.getElementById("hungerFill").style.width = hunger + "%";
+      document.getElementById("hungerPercent").textContent = `${hunger}%`;
+
+      const badge = document.getElementById("hungerBadge");
+      const hungerCard = document.getElementById("hungerCard");
+      badge.className = "hunger-badge";
+
+      let stateLabel = "Composed";
+      if (hunger >= 100) {
+        stateLabel = "Feeding Frenzy";
+        badge.classList.add("stage-frenzy");
+      } else if (hunger >= 60) {
+        stateLabel = "Ravenous";
+        badge.classList.add("stage-ravenous");
+      } else if (hunger >= 35) {
+        stateLabel = "Awakened";
+        badge.classList.add("stage-awakened");
+      }
+      badge.textContent = stateLabel;
+
+      hungerCard.classList.toggle("frenzy-glow", hunger >= 60);
+      document.body.classList.toggle("frenzy-mode", hunger >= 100);
+      document.getElementById("markedPill").classList.toggle("visible", isMarked);
+      document.getElementById("progressPill").textContent = `${openedIds.size} / ${BLOOD_DECK.length} Opened`;
+    }
+
+    function drawRandomUnopened() {
+      if (isAnimating) return;
+      const unopened = BLOOD_DECK.filter(c => !openedIds.has(c.id));
+      if (unopened.length === 0) return;
+
+      const pick = unopened[Math.floor(Math.random() * unopened.length)];
+      const cardEl = document.querySelector(`.arc-card[data-card-id="${pick.id}"]`);
+      drawCardFromArc(pick, cardEl);
+    }
+
+    function veilInShadow() {
+      if (!activeCard || amuletCharges < 1 || currentNoResistance || currentVeiled) return;
+      amuletCharges -= 1;
+      currentVeiled = true;
+
+      document.getElementById("taskLabel").textContent = "Veiled Assignment (Softened)";
+      document.getElementById("taskText").textContent = activeCard.softTask;
+      document.getElementById("modalTaskLabel").textContent = "Veiled Assignment (Softened)";
+      document.getElementById("modalTaskText").textContent = activeCard.softTask;
+
+      updateHUD("“Fine. I will spare you the sharper edge this time... only because it amuses me.”");
+      document.getElementById("veilBtn").disabled = true;
+      document.getElementById("modalVeilBtn").disabled = true;
+    }
+
+    function shuffleDeck() {
+      if (isAnimating) return;
+      isAnimating = true;
+      clearTimer();
+      playSfx("shuffle");
+
+      openedIds.clear();
+      collectedCards = [];
+      activeCard = null;
+      pendingClaimCard = null;
+      amuletCharges = 0;
+      hunger = 15;
+      isMarked = false;
+      noResistanceTriggered = false;
+      currentNoResistance = false;
+      currentVeiled = false;
+
+      renderCollectedTray();
+      renderArc();
+
+      const arc = document.getElementById("arcStage");
+      const cards = Array.from(arc.querySelectorAll(".arc-card"));
+      arc.classList.add("is-shuffling");
+
+      // Step 1: Gather to center
+      cards.forEach(c => c.classList.add("shuffle-gather"));
+
+      // Step 2: Riffle split left & right
+      setTimeout(() => {
+        cards.forEach((c, idx) => {
+          c.classList.remove("shuffle-gather");
+          c.classList.add(idx % 2 === 0 ? "shuffle-riffle-left" : "shuffle-riffle-right");
+        });
+      }, 240);
+
+      // Step 3: Snap back to center
+      setTimeout(() => {
+        cards.forEach(c => {
+          c.classList.remove("shuffle-riffle-left", "shuffle-riffle-right");
+          c.classList.add("shuffle-gather");
+        });
+      }, 520);
+
+      // Step 4: Fan back out into the arc
+      setTimeout(() => {
+        cards.forEach(c => c.classList.remove("shuffle-gather"));
+        setTimeout(() => {
+          arc.classList.remove("is-shuffling");
+          isAnimating = false;
+        }, 320);
+      }, 760);
+
+      document.getElementById("readingNumeral").textContent = "THE ARC AWAITS";
+      document.getElementById("readingTitle").textContent = "Deck Reshuffled";
+      document.getElementById("readingSubtitle").textContent = `${BLOOD_DECK.length} cards ready`;
+      document.getElementById("readingLore").textContent = "The cards have been gathered back into the dark. Reach out when you are ready to draw again.";
+      document.getElementById("readingLore").hidden = false;
+      document.getElementById("taskLabel").textContent = "Tonight’s Assignment";
+      document.getElementById("taskText").textContent = "Choose a card from the semicircular arc above.";
+      setCardArt(document.getElementById("readingArt"), CARD_BACK_URL);
+      document.getElementById("noResistanceBanner").classList.remove("visible");
+      document.getElementById("veilBtn").disabled = true;
+      document.getElementById("timerBtn").disabled = true;
+
+      updateHUD("“A clean table. Let us see how long your composure lasts this round.”");
+    }
+
+    function startHoldTimer() {
+      clearTimer();
+      let remaining = 30;
+      const timerBtn = document.getElementById("timerBtn");
+      const modalTimerBtn = document.getElementById("modalTimerBtn");
+      const display = document.getElementById("timerDisplay");
+      const modalDisplay = document.getElementById("modalTimerDisplay");
+
+      timerBtn.classList.add("timer-running");
+      modalTimerBtn.classList.add("timer-running");
+      display.textContent = `Hold: ${remaining}s`;
+      modalDisplay.textContent = `Hold: ${remaining}s`;
+
+      timerInterval = setInterval(() => {
+        remaining -= 1;
+        if (remaining > 0) {
+          display.textContent = `Hold: ${remaining}s`;
+          modalDisplay.textContent = `Hold: ${remaining}s`;
+        } else {
+          clearTimer();
+          display.textContent = "Complete ✓";
+          modalDisplay.textContent = "Complete ✓";
+          document.getElementById("flynnQuote").textContent = "“Good. You held still until the end. Now decide if you dare draw another.”";
+        }
+      }, 1000);
+    }
+
+    function clearTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      document.getElementById("timerBtn").classList.remove("timer-running");
+      document.getElementById("modalTimerBtn").classList.remove("timer-running");
+      document.getElementById("timerDisplay").textContent = "";
+      document.getElementById("modalTimerDisplay").textContent = "";
+    }
+
+    // Modals & Archetype Quiz (from gayart.studio/archetype)
+    function openModal(id) {
+      if (id === "quizModal") renderQuizStart();
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function backdropClose(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: "What disarms your defenses fastest in the presence of authority?",
+        opts: [
+          { key: "A", text: "Quiet, unhurried perception feeling seen through without a word being raised." },
+          { key: "B", text: "Structure and ritual knowing every gesture and moment has an intentional place." },
+          { key: "C", text: "Aesthetic transformation being styled, dressed, or positioned according to someone else's vision." },
+          { key: "D", text: "Intellectual precision sharp wit, subtle rules, and psychological checkmate." }
+        ]
+      },
+      {
+        q: "Which environment feels most intoxicating to your imagination?",
+        opts: [
+          { key: "A", text: "A candlelit studio filled with dark paintings, velvet shadows, and silence." },
+          { key: "B", text: "A timeless sanctuary where bell-chimes, posture, and breath mark the hours." },
+          { key: "C", text: "A dressing room or gallery where you are curated into a living work of art." },
+          { key: "D", text: "A midnight study lined with philosophy books, locked journals, and remote commands." }
+        ]
+      },
+      {
+        q: "When you crave submission, what are you actually trying to escape?",
+        opts: [
+          { key: "A", text: "Emotional isolation wanting your inner depth to finally be witnessed and held." },
+          { key: "B", text: "Mental noise wanting to stop making decisions and rest inside pure discipline." },
+          { key: "C", text: "Your everyday social mask wanting to shed your mundane identity and become something rare." },
+          { key: "D", text: "Overthinking wanting a sharper mind to take the wheel and quiet your doubts." }
+        ]
+      },
+      {
+        q: "How do you respond to “power without cruelty”?",
+        opts: [
+          { key: "A", text: "It is the only kind of power I trust; harshness closes me off immediately." },
+          { key: "B", text: "It feels sacred like devotion chosen freely rather than forced." },
+          { key: "C", text: "It makes me want to beautify myself and offer every detail of my appearance." },
+          { key: "D", text: "It feels infinitely more inescapable than brute force ever could." }
+        ]
+      },
+      {
+        q: "Which form of control lingers longest in your mind?",
+        opts: [
+          { key: "A", text: "A single poetic observation or portrait that captures who I really am." },
+          { key: "B", text: "A daily ritual or posture I perform alone, knowing it belongs to someone else." },
+          { key: "C", text: "Wearing a hidden detail, garment, or aesthetic cue chosen specifically for me." },
+          { key: "D", text: "A psychological task, restriction, or rule tracked from afar." }
+        ]
+      },
+      {
+        q: "In a dynamic between Master and Muse, what role calls to you most?",
+        opts: [
+          { key: "A", text: "The Nocturnal Confidant inspiring art, atmosphere, and quiet intensity." },
+          { key: "B", text: "The Devoted Acolyte honoring silence, protocol, and spiritual stillness." },
+          { key: "C", text: "The Living Canvas yielding posture, style, and form to an artist's hand." },
+          { key: "D", text: "The Willing Subject testing limits of mind, obedience, and psychological play." }
+        ]
+      },
+      {
+        q: "Choose an artifact to anchor your surrender:",
+        opts: [
+          { key: "A", text: "A dark gothic portrait painted in your likeness." },
+          { key: "B", text: "A heavy ring or cord worn strictly during private ritual hours." },
+          { key: "C", text: "A silk ribbon, collar, or curated garment chosen by your Master." },
+          { key: "D", text: "A locked journal containing rules you are forbidden to break." }
+        ]
+      }
+    ];
+
+    const ARCHETYPE_RESULTS = {
+      A: {
+        title: "The Nocturnal Muse",
+        desc: "You surrender through atmosphere, beauty, and emotional resonance. Brute force leaves you cold, but an eccentric, artistic Master who sees the poetry beneath your surface can unravel you effortlessly. For you, submission is an intimate dialogue of shadow, vulnerability, and quiet intensity."
+      },
+      B: {
+        title: "The Ritual Devotee",
+        desc: "Your mind craves stillness, protocol, and sacred structure. You find profound peace in non-sexual rituals, intentional posture, and clear symbolic boundaries that quiet the chaos of daily life. When authority is calm and uncompromising, your devotion becomes effortless."
+      },
+      C: {
+        title: "The Velvet Canvas",
+        desc: "Transformation is your deepest trigger. Whether through style control, subtle feminization, or stylized petplay aesthetics, you come alive when an artist's eye reshapes how you look, move, and present yourself. Being curated and immortalized is your purest form of surrender."
+      },
+      D: {
+        title: "The Cerebral Surrender",
+        desc: "You live in your head and only a Master with sharper wit, psychological precision, and strategic patience can truly hold your attention. Tasks, subtle restrictions, techdom, and mind-games bypass your defenses where physical dominance never could."
+      }
+    };
+
+    let quizStep = 0;
+    let quizCounts = { A: 0, B: 0, C: 0, D: 0 };
+
+    function renderQuizStart() {
+      quizStep = 0;
+      quizCounts = { A: 0, B: 0, C: 0, D: 0 };
+      renderQuizStep();
+    }
+
+    function renderQuizStep() {
+      const body = document.getElementById("quizBody");
+      if (quizStep < QUIZ_QUESTIONS.length) {
+        const item = QUIZ_QUESTIONS[quizStep];
+        const introHtml = quizStep === 0
+          ? `<p class="quiz-intro">Traditional kink tests sort you into rigid mechanical roles. This 7-question study explores the psychological, aesthetic, and spiritual architecture of how you surrender.</p>`
+          : "";
+
+        body.innerHTML = `
+          ${introHtml}
+          <div class="quiz-progress-row">
+            <span>Question ${quizStep + 1} / ${QUIZ_QUESTIONS.length}</span>
+            <span>Archetype Study</span>
+          </div>
+          <p class="quiz-question-text">${item.q}</p>
+          ${item.opts.map(o => `
+            <button class="quiz-option" onclick="answerQuiz('${o.key}')">
+              <span class="quiz-option-letter">${o.key}</span>
+              <span>${o.text}</span>
+            </button>
+          `).join("")}
+        `;
+      } else {
+        let topKey = "A";
+        let maxCount = -1;
+        ["A", "B", "C", "D"].forEach(k => {
+          if (quizCounts[k] > maxCount) {
+            maxCount = quizCounts[k];
+            topKey = k;
+          }
+        });
+        const result = ARCHETYPE_RESULTS[topKey];
+
+        body.innerHTML = `
+          <div class="quiz-progress-row">
+            <span>Your Archetype</span>
+            <span>Study Complete</span>
+          </div>
+          <h4 class="quiz-result-title">${result.title}</h4>
+          <p>${result.desc}</p>
+          <div class="card-actions" style="margin-top: 16px;">
+            <button class="secondary-btn" onclick="renderQuizStart()">Retake Quiz</button>
+          </div>
+          <div class="modal-links">
+            <a class="modal-link-item" href="${SANCTUARY_CONFIG.quizExternalUrl}" target="_blank" rel="noopener">
+              <span>Explore Full Archetype Page on gayart.studio</span><span>→</span>
+            </a>
+          </div>
+        `;
+      }
+    }
+
+    function answerQuiz(key) {
+      quizCounts[key] += 1;
+      quizStep += 1;
+      renderQuizStep();
+    }
+
+    function initLinks() {
+      document.getElementById("aboutLinks").innerHTML = `
+        <a class="modal-link-item" href="${SANCTUARY_CONFIG.siteUrl}" target="_blank" rel="noopener">
+          <span>Official Sanctuary — gayart.studio</span><span>→</span>
+        </a>
+        <a class="modal-link-item" href="${SANCTUARY_CONFIG.fetlifeUrl}" target="_blank" rel="noopener">
+          <span>Send Proof on FetLife (@Maitre_Flynn)</span><span>→</span>
+        </a>
+        <a class="modal-link-item" href="${SANCTUARY_CONFIG.itchCollectionUrl}" target="_blank" rel="noopener">
+          <span>More Nocturnal Games on itch.io</span><span>→</span>
+        </a>
+      `;
+
+      document.getElementById("donateLinks").innerHTML = `
+        <a class="modal-link-item" href="${SANCTUARY_CONFIG.donateUrl}" target="_blank" rel="noopener">
+          <span>Offer a Tribute on Throne</span><span>→</span>
+        </a>
+        <a class="modal-link-item" href="${SANCTUARY_CONFIG.itchCollectionUrl}" target="_blank" rel="noopener">
+          <span>Support on itch.io</span><span>→</span>
+        </a>
+      `;
+    }
+
+    window.addEventListener("resize", renderArc);
+
+    initLinks();
+    renderArc();
+    updateHUD();
+  </script>
+</body>
+</html>

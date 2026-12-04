@@ -6,6 +6,8 @@ import {
   writeDbDocument,
 } from "@/lib/content/db-document";
 import type {
+  CardDeck,
+  CardDeckCard,
   GuideProduct,
   RitualPack,
   SiteContent,
@@ -871,6 +873,64 @@ export async function deleteRitual(id: string): Promise<boolean> {
   const next = rituals.filter((r) => r.id !== id);
   if (next.length === rituals.length) return false;
   content.rituals = next;
+  await writeContent(content);
+  return true;
+}
+
+export async function getCardDecks(): Promise<CardDeck[]> {
+  const content = await readContent();
+  return [...(content.cardDecks ?? [])];
+}
+
+export async function getCardDeckById(id: string): Promise<CardDeck | null> {
+  const cardDecks = await getCardDecks();
+  return cardDecks.find((cardDeck) => cardDeck.id === id) ?? null;
+}
+
+export type CardDeckInput = Omit<CardDeck, "id" | "createdAt">;
+
+export async function createCardDeck(input: CardDeckInput): Promise<CardDeck> {
+  const content = await readContent();
+  const cardDecks = content.cardDecks ?? [];
+  const cardDeck: CardDeck = {
+    ...input,
+    cards: input.cards.map((card: CardDeckCard) => ({ ...card })),
+    id: `card-deck-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    createdAt: new Date().toISOString(),
+  };
+  content.cardDecks = [cardDeck, ...cardDecks];
+  await writeContent(content);
+  return cardDeck;
+}
+
+export async function updateCardDeck(
+  id: string,
+  input: CardDeckInput,
+): Promise<CardDeck | null> {
+  const content = await readContent();
+  const cardDecks = content.cardDecks ?? [];
+  const index = cardDecks.findIndex((cardDeck) => cardDeck.id === id);
+  if (index === -1) return null;
+
+  const updated: CardDeck = {
+    ...cardDecks[index],
+    ...input,
+    cards: input.cards.map((card: CardDeckCard) => ({ ...card })),
+    id,
+  };
+  content.cardDecks = cardDecks.map((cardDeck, itemIndex) =>
+    itemIndex === index ? updated : cardDeck,
+  );
+  await writeContent(content);
+  return updated;
+}
+
+export async function deleteCardDeck(id: string): Promise<boolean> {
+  const content = await readContent();
+  const cardDecks = content.cardDecks ?? [];
+  const next = cardDecks.filter((cardDeck) => cardDeck.id !== id);
+  if (next.length === cardDecks.length) return false;
+  content.cardDecks = next;
   await writeContent(content);
   return true;
 }
