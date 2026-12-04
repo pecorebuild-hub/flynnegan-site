@@ -1917,6 +1917,23 @@
       softTask: card.softTask
     }));
 
+    function shuffleDeckOrder() {
+      const previousOrder = BLOOD_DECK.map(card => card.id);
+      for (let index = BLOOD_DECK.length - 1; index > 0; index--) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [BLOOD_DECK[index], BLOOD_DECK[randomIndex]] = [
+          BLOOD_DECK[randomIndex],
+          BLOOD_DECK[index]
+        ];
+      }
+      if (BLOOD_DECK.every((card, index) => card.id === previousOrder[index])) {
+        const firstCard = BLOOD_DECK.shift();
+        if (firstCard) BLOOD_DECK.push(firstCard);
+      }
+    }
+
+    shuffleDeckOrder();
+
     let openedIds = new Set();
     let collectedCards = [];
     let activeCard = null;
@@ -2433,18 +2450,7 @@
       clearTimer();
       playSfx("shuffle");
 
-      const previousOrder = BLOOD_DECK.map(card => card.id);
-      for (let index = BLOOD_DECK.length - 1; index > 0; index--) {
-        const randomIndex = Math.floor(Math.random() * (index + 1));
-        [BLOOD_DECK[index], BLOOD_DECK[randomIndex]] = [
-          BLOOD_DECK[randomIndex],
-          BLOOD_DECK[index]
-        ];
-      }
-      if (BLOOD_DECK.every((card, index) => card.id === previousOrder[index])) {
-        const firstCard = BLOOD_DECK.shift();
-        if (firstCard) BLOOD_DECK.push(firstCard);
-      }
+      shuffleDeckOrder();
 
       openedIds.clear();
       collectedCards = [];
