@@ -51,8 +51,21 @@ function getEmbeddedQrDataUrl(): string | null {
   return null;
 }
 
+function getEmbeddedAssetDataUrl(fileName: string, mimeType: string): string {
+  const assetPath = path.join(process.cwd(), "public", "assets", fileName);
+  const b64 = fs.readFileSync(assetPath).toString("base64");
+  return `data:${mimeType};base64,${b64}`;
+}
+
 export function buildRitualHtml(config: RitualConfig): string {
   const embeddedQr = getEmbeddedQrDataUrl();
+  const uiAssets = {
+    sideBackground: getEmbeddedAssetDataUrl("ritual-ui-block.png", "image/png"),
+    quizIcon: getEmbeddedAssetDataUrl("ritual-quiz-icon.png", "image/png"),
+    wheelIcon: getEmbeddedAssetDataUrl("ritual-wheel-icon.png", "image/png"),
+    donateIcon: getEmbeddedAssetDataUrl("ritual-donate-icon.png", "image/png"),
+    modalFrame: getEmbeddedAssetDataUrl("ritual-modal-frame.jpg", "image/jpeg"),
+  };
   const resolvedLinks = {
     ...config.links,
     fetlifeQr:
@@ -262,35 +275,45 @@ export function buildRitualHtml(config: RitualConfig): string {
 
     /* Side Action Rail (3 Large Icon Buttons) */
     .side-rail {
+      min-height: 340px;
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
+      justify-content: center;
+      gap: 0.7rem;
       align-self: center;
+      padding: 2rem 1.25rem;
+      background: url("${uiAssets.sideBackground}") center / 100% 100% no-repeat;
     }
 
     .side-action-btn {
       display: flex;
       align-items: center;
       gap: 0.85rem;
-      padding: 0.95rem 1rem;
-      border: 1px solid var(--hairline);
-      background: rgba(11, 11, 15, 0.88);
+      min-height: 72px;
+      padding: 0.7rem 0.75rem;
+      border: 1px solid rgba(184, 155, 106, 0.42);
+      background: rgba(5, 5, 7, 0.86);
       color: var(--text-bright);
       text-decoration: none;
       transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
     }
 
+    .side-action-btn:focus-visible {
+      outline: 2px solid #d7c19a;
+      outline-offset: 3px;
+    }
+
     .side-action-btn:hover {
-      border-color: var(--hairline-strong);
-      background: rgba(168, 159, 145, 0.08);
+      border-color: rgba(215, 193, 154, 0.78);
+      background: rgba(20, 19, 25, 0.96);
       transform: translateY(-1px);
     }
 
     .side-action-icon {
-      width: 28px;
-      height: 28px;
+      width: 48px;
+      height: 48px;
       flex-shrink: 0;
-      color: var(--text-bright);
+      object-fit: contain;
     }
 
     .side-action-title {
@@ -303,7 +326,7 @@ export function buildRitualHtml(config: RitualConfig): string {
 
     .side-action-sub {
       font-size: 0.78rem;
-      color: var(--muted);
+      color: #b8afa1;
       margin-top: 0.15rem;
       line-height: 1.25;
     }
@@ -436,10 +459,22 @@ export function buildRitualHtml(config: RitualConfig): string {
     }
 
     .lightbox img {
-      max-width: min(92vw, 480px);
-      max-height: 88vh;
+      display: block;
+      max-width: min(80vw, 440px);
+      max-height: 76vh;
       object-fit: contain;
-      border: 1px solid var(--hairline-strong);
+    }
+
+    .lightbox-frame {
+      max-width: min(92vw, 520px);
+      max-height: 90vh;
+      padding: 0.75rem;
+      border: 18px solid transparent;
+      border-image-source: url("${uiAssets.modalFrame}");
+      border-image-slice: 14%;
+      border-image-width: 18px;
+      border-image-repeat: stretch;
+      background: rgba(5, 5, 7, 0.94);
     }
 
     /* Video Player Tab */
@@ -649,10 +684,33 @@ export function buildRitualHtml(config: RitualConfig): string {
         flex-direction: row;
         flex-wrap: wrap;
         justify-content: center;
+        min-height: 0;
         margin-top: 0.25rem;
+        padding: 1.75rem 1rem;
       }
       .side-action-btn {
         flex: 1 1 200px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .lightbox-frame {
+        padding: 0.4rem;
+        border-width: 10px;
+        border-image-width: 10px;
+      }
+
+      .lightbox img {
+        max-width: 78vw;
+        max-height: 70vh;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .side-action-btn,
+      .panel {
+        transition: none;
+        animation: none;
       }
     }
   </style>
@@ -674,9 +732,7 @@ ${safeJson}
 
     <aside class="side-rail" aria-label="Sanctuary Links">
       <a class="side-action-btn" id="side-quiz" href="https://www.gayart.studio/archetype" target="_blank" rel="noopener noreferrer">
-        <svg class="side-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-          <path d="M12 2L14.8 8.5L22 9.3L16.8 14L18.2 21L12 17.5L5.8 21L7.2 14L2 9.3L9.2 8.5L12 2Z" />
-        </svg>
+        <img class="side-action-icon" src="${uiAssets.quizIcon}" alt="" aria-hidden="true" />
         <div>
           <div class="side-action-title">Archetype Quiz</div>
           <div class="side-action-sub">What Kind of Muse Are You?</div>
@@ -684,11 +740,7 @@ ${safeJson}
       </a>
 
       <a class="side-action-btn" id="side-wheel" href="#" target="_blank" rel="noopener noreferrer">
-        <svg class="side-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-          <circle cx="12" cy="12" r="9" />
-          <circle cx="12" cy="12" r="2" />
-          <path d="M12 3v7M12 14v7M3 12h7M14 12h7" />
-        </svg>
+        <img class="side-action-icon" src="${uiAssets.wheelIcon}" alt="" aria-hidden="true" />
         <div>
           <div class="side-action-title">Task Wheel</div>
           <div class="side-action-sub">Spin for a ritual directive</div>
@@ -696,9 +748,7 @@ ${safeJson}
       </a>
 
       <a class="side-action-btn" id="side-donate" href="https://throne.com/flynnegan" target="_blank" rel="noopener noreferrer">
-        <svg class="side-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-          <path d="M12 21s-7-4.5-9-9.5C1.5 7.5 4.5 4 8 4c2 0 3.4 1.1 4 2.4C12.6 5.1 14 4 16 4c3.5 0 6.5 3.5 5 7.5-2 5-9 9.5-9 9.5z" />
-        </svg>
+        <img class="side-action-icon" src="${uiAssets.donateIcon}" alt="" aria-hidden="true" />
         <div>
           <div class="side-action-title">Donate</div>
           <div class="side-action-sub">Tribute on Throne</div>
@@ -716,7 +766,9 @@ ${safeJson}
   </footer>
 
   <div class="lightbox" id="lightbox" aria-hidden="true">
-    <img id="lightbox-img" src="" alt="Expanded view" />
+    <div class="lightbox-frame">
+      <img id="lightbox-img" src="" alt="Expanded view" />
+    </div>
   </div>
 
   <script>
