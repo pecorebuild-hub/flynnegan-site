@@ -83,6 +83,7 @@ export function RitualsManager({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<RitualFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
+  const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
 
@@ -258,6 +259,50 @@ export function RitualsManager({
         setEditingId(null);
         setForm(EMPTY_FORM);
       }
+    }
+  }
+
+  async function handleDuplicate(ritual: RitualPack) {
+    setDuplicatingId(ritual.id);
+    setStatus(null);
+    try {
+      const res = await fetch("/api/admin/rituals", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: `${ritual.title} (Copy)`,
+          subtitle: ritual.subtitle,
+          aboutIntro: ritual.aboutIntro,
+          aboutBackground: ritual.aboutBackground,
+          affirmation: ritual.affirmation,
+          safetyRules: ritual.safetyRules,
+          cards: ritual.cards,
+          videoFile: ritual.videoFile,
+          downloads: ritual.downloads,
+          kit: ritual.kit,
+          links: ritual.links,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ritual?: RitualPack;
+        error?: string;
+      };
+      if (!res.ok) {
+        throw new Error(data.error || "Could not duplicate ritual.");
+      }
+      if (!data.ritual) {
+        throw new Error("The server returned no duplicated ritual.");
+      }
+
+      const duplicated = data.ritual;
+      setRituals((prev) => [duplicated, ...prev]);
+      setStatus(`Created copy: ${duplicated.title}`);
+    } catch (error) {
+      setStatus(
+        error instanceof Error ? error.message : "Could not duplicate ritual.",
+      );
+    } finally {
+      setDuplicatingId(null);
     }
   }
 
@@ -588,6 +633,14 @@ export function RitualsManager({
                   >
                     Download HTML
                   </a>
+                  <button
+                    className="admin-btn secondary"
+                    type="button"
+                    disabled={duplicatingId !== null}
+                    onClick={() => handleDuplicate(ritual)}
+                  >
+                    {duplicatingId === ritual.id ? "Duplicating..." : "Duplicate"}
+                  </button>
                   <button
                     className="admin-btn secondary"
                     type="button"
