@@ -91,7 +91,7 @@ export function buildRitualHtml(config: RitualConfig): string {
   <title>${safeTitle}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #050507;
@@ -101,7 +101,8 @@ export function buildRitualHtml(config: RitualConfig): string {
       --muted: #787066;
       --hairline: rgba(168, 159, 145, 0.16);
       --hairline-strong: rgba(168, 159, 145, 0.36);
-      --font-display: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-main: "Bricolage Grotesque", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: var(--font-main);
     }
 
     * {
@@ -114,7 +115,7 @@ export function buildRitualHtml(config: RitualConfig): string {
       min-height: 100%;
       background: var(--bg);
       color: var(--text);
-      font-family: "Georgia", "Times New Roman", serif;
+      font-family: var(--font-main);
       font-size: 17px;
       -webkit-font-smoothing: antialiased;
     }
@@ -184,37 +185,59 @@ export function buildRitualHtml(config: RitualConfig): string {
     }
 
     .tab-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      font-family: var(--font-display);
-      font-size: 0.9rem;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      padding: 0.42rem 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border: 1px solid rgba(184, 155, 106, 0.3);
+      border-radius: 10px;
+      background: linear-gradient(180deg, #272538 0%, #191826 100%);
+      color: #dfe2ee;
+      font-family: var(--font-main);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.65rem 1rem;
       cursor: pointer;
-      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      user-select: none;
+      box-shadow: 0 3px 0 #0c0b13, 0 6px 12px rgba(0, 0, 0, 0.42);
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background 0.22s ease, color 0.2s ease;
     }
 
     .tab-btn:hover {
-      color: var(--text-bright);
+      background: linear-gradient(180deg, #35324b 0%, #222031 100%);
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 #0c0b13, 0 9px 16px rgba(0, 0, 0, 0.56);
     }
 
     .tab-btn.active {
-      color: var(--text-bright);
-      border-color: var(--hairline-strong);
-      background: rgba(168, 159, 145, 0.08);
+      border-color: #d4c4a8;
+      background: linear-gradient(180deg, #d4c4a8 0%, #ad9a79 100%);
+      color: #111014;
+      box-shadow: 0 3px 0 #62543f, 0 7px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .tab-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0c0b13, 0 3px 7px rgba(0, 0, 0, 0.4);
+    }
+
+    .tab-btn:focus-visible,
+    .proceed-btn:focus-visible,
+    .side-action-btn:focus-visible,
+    .icon-btn:focus-visible,
+    .download-btn:focus-visible,
+    .kit-card:focus-visible {
+      outline: 2px solid #d7c19a;
+      outline-offset: 3px;
     }
 
     .tab-btn-ritual {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.42rem;
-      background: #cfc0aa;
+      border-color: #cfc0aa;
+      background: linear-gradient(180deg, #cfc0aa 0%, #aa9675 100%);
       color: #050507;
-      border: 1px solid #cfc0aa;
-      border-radius: 4px 4px 0 0;
-      font-weight: 600;
     }
 
     .tab-btn-ritual svg {
@@ -226,7 +249,7 @@ export function buildRitualHtml(config: RitualConfig): string {
 
     .tab-btn-ritual:hover,
     .tab-btn-ritual.active {
-      background: #e5dac9;
+      background: linear-gradient(180deg, #e5dac9 0%, #c1ae8d 100%);
       color: #050507;
       border-color: #e5dac9;
     }
@@ -235,7 +258,7 @@ export function buildRitualHtml(config: RitualConfig): string {
     .sanctuary-body {
       flex: 1;
       display: grid;
-      grid-template-columns: 1fr 245px;
+      grid-template-columns: minmax(0, 1fr) 285px;
       gap: 1.5rem;
       align-items: center;
       padding: 1.75rem 1.5rem;
@@ -292,21 +315,25 @@ export function buildRitualHtml(config: RitualConfig): string {
       min-height: 72px;
       padding: 0.7rem 0.75rem;
       border: 1px solid rgba(184, 155, 106, 0.42);
-      background: rgba(5, 5, 7, 0.86);
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(36, 35, 52, 0.96) 0%, rgba(23, 22, 34, 0.96) 100%);
       color: var(--text-bright);
       text-decoration: none;
-      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
-    }
-
-    .side-action-btn:focus-visible {
-      outline: 2px solid #d7c19a;
-      outline-offset: 3px;
+      user-select: none;
+      box-shadow: 0 3px 0 #0b0a11, 0 6px 14px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background 0.22s ease, border-color 0.2s ease;
     }
 
     .side-action-btn:hover {
       border-color: rgba(215, 193, 154, 0.78);
-      background: rgba(20, 19, 25, 0.96);
+      background: linear-gradient(180deg, rgba(53, 50, 75, 0.98) 0%, rgba(34, 32, 49, 0.98) 100%);
       transform: translateY(-1px);
+      box-shadow: 0 4px 0 #0b0a11, 0 10px 18px rgba(0, 0, 0, 0.58);
+    }
+
+    .side-action-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0b0a11, 0 3px 7px rgba(0, 0, 0, 0.4);
     }
 
     .side-action-icon {
@@ -335,9 +362,14 @@ export function buildRitualHtml(config: RitualConfig): string {
     .about-card {
       position: relative;
       padding: 2rem;
-      border: 1px solid var(--hairline);
-      background: rgba(11, 11, 15, 0.78);
+      border: 18px solid transparent;
+      border-image-source: url("${uiAssets.modalFrame}");
+      border-image-slice: 14%;
+      border-image-width: 18px;
+      border-image-repeat: stretch;
+      background: rgba(11, 11, 17, 0.92);
       backdrop-filter: blur(6px);
+      box-shadow: 0 5px 8px rgba(0, 0, 0, 0.72);
     }
 
     .about-subtitle {
@@ -391,20 +423,31 @@ export function buildRitualHtml(config: RitualConfig): string {
     }
 
     .proceed-btn {
-      background: var(--text-bright);
-      border: 1px solid var(--text-bright);
-      color: #050507;
-      font-family: var(--font-display);
-      font-size: 0.95rem;
+      border: 1px solid #cfc0aa;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #cfc0aa 0%, #aa9675 100%);
+      color: #111014;
+      font-family: var(--font-main);
+      font-size: 0.84rem;
       font-weight: 600;
-      letter-spacing: 0.04em;
-      padding: 0.78rem 1.5rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 0.8rem 1.5rem;
       cursor: pointer;
-      transition: background 0.2s ease, opacity 0.2s ease;
+      user-select: none;
+      box-shadow: 0 3px 0 #62543f, 0 7px 14px rgba(0, 0, 0, 0.42);
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background 0.22s ease;
     }
 
     .proceed-btn:hover {
-      opacity: 0.9;
+      background: linear-gradient(180deg, #e5dac9 0%, #c1ae8d 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 #62543f, 0 10px 18px rgba(0, 0, 0, 0.55);
+    }
+
+    .proceed-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #62543f, 0 3px 7px rgba(0, 0, 0, 0.4);
     }
 
     /* Card Image Tab */
@@ -482,8 +525,13 @@ export function buildRitualHtml(config: RitualConfig): string {
       position: relative;
       width: 100%;
       background: #000;
-      border: 1px solid var(--hairline);
+      border: 18px solid transparent;
+      border-image-source: url("${uiAssets.modalFrame}");
+      border-image-slice: 14%;
+      border-image-width: 18px;
+      border-image-repeat: stretch;
       overflow: hidden;
+      box-shadow: 0 5px 8px rgba(0, 0, 0, 0.72);
     }
 
     .player-shell video {
@@ -516,20 +564,29 @@ export function buildRitualHtml(config: RitualConfig): string {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 34px;
-      height: 34px;
-      background: rgba(5, 5, 7, 0.65);
-      border: 1px solid var(--hairline);
-      color: var(--text-bright);
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(184, 155, 106, 0.38);
+      border-radius: 9px;
+      background: linear-gradient(180deg, #272538 0%, #191826 100%);
+      color: #dfe2ee;
+      box-shadow: 0 3px 0 #0c0b13, 0 5px 10px rgba(0, 0, 0, 0.45);
       cursor: pointer;
       padding: 0;
       flex-shrink: 0;
-      transition: border-color 0.2s ease, background 0.2s ease;
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background 0.22s ease, border-color 0.2s ease;
     }
 
     .icon-btn:hover {
-      border-color: var(--text-bright);
-      background: rgba(168, 159, 145, 0.12);
+      border-color: rgba(215, 193, 154, 0.78);
+      background: linear-gradient(180deg, #35324b 0%, #222031 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 #0c0b13, 0 8px 14px rgba(0, 0, 0, 0.58);
+    }
+
+    .icon-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0c0b13, 0 3px 7px rgba(0, 0, 0, 0.4);
     }
 
     .icon-btn svg {
@@ -581,6 +638,13 @@ export function buildRitualHtml(config: RitualConfig): string {
       gap: 2rem;
     }
 
+    .materials-card {
+      padding: 2rem;
+      border: 1px solid var(--hairline);
+      background: rgba(11, 11, 15, 0.78);
+      backdrop-filter: blur(6px);
+    }
+
     .section-label {
       margin: 0 0 0.85rem;
       font-family: var(--font-display);
@@ -604,17 +668,27 @@ export function buildRitualHtml(config: RitualConfig): string {
       align-items: center;
       gap: 1rem;
       padding: 0.85rem 1.05rem;
-      border: 1px solid var(--hairline);
-      background: var(--surface);
+      border: 1px solid rgba(184, 155, 106, 0.3);
+      border-radius: 10px;
+      background: linear-gradient(180deg, #272538 0%, #191826 100%);
       color: var(--text-bright);
       text-decoration: none;
-      transition: border-color 0.2s ease, background 0.2s ease;
+      box-shadow: 0 3px 0 #0c0b13, 0 6px 12px rgba(0, 0, 0, 0.42);
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background 0.22s ease, border-color 0.2s ease;
     }
 
     .download-btn:hover,
     .kit-card:hover {
-      border-color: var(--hairline-strong);
-      background: rgba(168, 159, 145, 0.05);
+      border-color: rgba(215, 193, 154, 0.78);
+      background: linear-gradient(180deg, #35324b 0%, #222031 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 #0c0b13, 0 9px 16px rgba(0, 0, 0, 0.56);
+    }
+
+    .download-btn:active,
+    .kit-card:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0c0b13, 0 3px 7px rgba(0, 0, 0, 0.4);
     }
 
     .kit-note {
@@ -672,6 +746,14 @@ export function buildRitualHtml(config: RitualConfig): string {
       .about-card {
         padding: 1.25rem;
       }
+      .about-card,
+      .player-shell {
+        border-width: 12px;
+        border-image-width: 12px;
+      }
+      .materials-card {
+        padding: 1.25rem;
+      }
       .card-frame {
         max-height: none;
       }
@@ -708,7 +790,12 @@ export function buildRitualHtml(config: RitualConfig): string {
 
     @media (prefers-reduced-motion: reduce) {
       .side-action-btn,
-      .panel {
+      .panel,
+      .tab-btn,
+      .proceed-btn,
+      .icon-btn,
+      .download-btn,
+      .kit-card {
         transition: none;
         animation: none;
       }
@@ -816,7 +903,7 @@ ${safeJson}
           panel.classList.toggle("active", panel.id === "panel-" + tabId);
         });
         if (cfg.aboutBackground) {
-          pageBg.classList.toggle("visible", tabId === "about");
+          pageBg.classList.toggle("visible", tabId === "about" || tabId === "materials");
         }
       }
 
@@ -1042,10 +1129,10 @@ ${safeJson}
         .join("");
 
       materialsPanel.innerHTML =
-        '<div class="materials-grid">' +
+        '<div class="materials-card"><div class="materials-grid">' +
         '  <div><p class="section-label">Downloads</p><div class="download-list">' + (downloadsHtml || '<p class="kit-note">No files attached.</p>') + "</div></div>" +
         (kitHtml ? '  <div><p class="section-label">Curated Kit</p><div class="kit-list">' + kitHtml + "</div></div>" : "") +
-        "</div>";
+        "</div></div>";
       workspace.appendChild(materialsPanel);
 
       activateTab("about");
