@@ -25,14 +25,14 @@ export default async function AdminGamesPage() {
           marginTop: "1.5rem",
         }}
       >
-        <article className="admin-card">
+        <article className="admin-card admin-games-card">
           <h2>Rituals</h2>
           <p>{rituals.length} saved rituals</p>
           <Link className="admin-btn" href="/admin/games/rituals">
             Manage Rituals
           </Link>
         </article>
-        <article className="admin-card">
+        <article className="admin-card admin-games-card">
           <h2>Card Decks</h2>
           <p>{cardDecks.length} saved card decks</p>
           <Link className="admin-btn" href="/admin/games/card-decks">
