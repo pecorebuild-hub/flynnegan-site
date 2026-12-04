@@ -12,6 +12,8 @@
     "seed:reset": "node -e \"require('fs').rmSync('data/content.json',{force:true})\""
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1184.0",
+    "@aws-sdk/s3-request-presigner": "^3.1184.0",
     "@neondatabase/serverless": "^1.2.0",
     "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^2.8.2",

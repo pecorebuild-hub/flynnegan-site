@@ -126,6 +126,66 @@ export function RitualsManager({
     }
   }
 
+  async function uploadVideoToR2(file: File) {
+    setUploadingKey("video");
+    setStatus(null);
+    try {
+      const presignResponse = await fetch(
+        "/api/admin/rituals/video-upload/presign",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fileName: file.name,
+            contentType: file.type,
+            size: file.size,
+          }),
+        },
+      );
+      const presignData = (await presignResponse.json().catch(() => ({}))) as {
+        putUrl?: unknown;
+        publicUrl?: unknown;
+        contentType?: unknown;
+        error?: string;
+      };
+      if (!presignResponse.ok) {
+        throw new Error(presignData.error || "Could not prepare video upload.");
+      }
+      if (
+        typeof presignData.putUrl !== "string" ||
+        typeof presignData.publicUrl !== "string" ||
+        typeof presignData.contentType !== "string"
+      ) {
+        throw new Error("The server returned an invalid R2 upload response.");
+      }
+
+      let uploadResponse: Response;
+      try {
+        uploadResponse = await fetch(presignData.putUrl, {
+          method: "PUT",
+          headers: { "Content-Type": presignData.contentType },
+          body: file,
+        });
+      } catch {
+        throw new Error(
+          "Could not reach Cloudflare R2. Check that bucket CORS allows PUT from this admin origin with the Content-Type header.",
+        );
+      }
+      if (!uploadResponse.ok) {
+        throw new Error(
+          `Cloudflare R2 upload failed (HTTP ${uploadResponse.status}). Check the bucket CORS settings.`,
+        );
+      }
+      update("videoFile", presignData.publicUrl);
+    } catch (error) {
+      setStatus(
+        error instanceof Error ? error.message : "Video upload failed.",
+      );
+    } finally {
+      setUploadingKey(null);
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!form.title.trim()) {
@@ -374,11 +434,13 @@ export function RitualsManager({
                 type="file"
                 accept="video/*"
                 hidden
+                disabled={uploadingKey === "video"}
                 onChange={async (e) => {
+                  const input = e.currentTarget;
                   const f = e.target.files?.[0];
+                  input.value = "";
                   if (!f) return;
-                  const url = await uploadAsset(f, "video");
-                  if (url) update("videoFile", url);
+                  await uploadVideoToR2(f);
                 }}
               />
             </label>
