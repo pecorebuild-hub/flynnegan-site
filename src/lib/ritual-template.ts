@@ -542,6 +542,33 @@ export function buildRitualHtml(config: RitualConfig): string {
       background: #000;
     }
 
+    .player-shell:fullscreen,
+    .player-shell:-webkit-full-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      border: 0;
+      border-image: none;
+      box-shadow: none;
+    }
+
+    .player-shell:fullscreen video,
+    .player-shell:-webkit-full-screen video {
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      min-height: 0;
+      object-fit: contain;
+    }
+
+    .player-shell:fullscreen.idle,
+    .player-shell:-webkit-full-screen.idle {
+      cursor: none;
+    }
+
     .player-controls {
       position: absolute;
       left: 0;
@@ -1042,14 +1069,17 @@ ${safeJson}
       video.addEventListener("play", () => {
         playBtn.innerHTML = ICON_PAUSE;
         requestWakeLock();
+        wakeControls();
       });
       video.addEventListener("pause", () => {
         playBtn.innerHTML = ICON_PLAY;
         releaseWakeLock();
+        wakeControls();
       });
       video.addEventListener("ended", () => {
         playBtn.innerHTML = ICON_PLAY;
         releaseWakeLock();
+        wakeControls();
       });
 
       video.addEventListener("timeupdate", () => {
@@ -1078,7 +1108,7 @@ ${safeJson}
       });
 
       fsBtn.addEventListener("click", () => {
-        if (document.fullscreenElement) {
+        if (document.fullscreenElement === shell) {
           document.exitFullscreen();
         } else {
           shell.requestFullscreen().catch(() => {});
@@ -1093,8 +1123,16 @@ ${safeJson}
           idleTimer = setTimeout(() => shell.classList.add("idle"), 3000);
         }
       }
-      shell.addEventListener("mousemove", wakeControls);
+      shell.addEventListener("pointermove", wakeControls);
       shell.addEventListener("touchstart", wakeControls);
+      shell.addEventListener("focusin", wakeControls);
+      document.addEventListener("fullscreenchange", () => {
+        fsBtn.setAttribute(
+          "aria-label",
+          document.fullscreenElement === shell ? "Exit fullscreen" : "Fullscreen",
+        );
+        wakeControls();
+      });
 
       document.addEventListener("keydown", (e) => {
         if (e.code === "Space" && ritualPanel.classList.contains("active")) {
