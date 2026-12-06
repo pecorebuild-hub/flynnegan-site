@@ -7,7 +7,6 @@ import {
   MIN_CARD_DECK_CARDS,
 } from "@/lib/card-deck-rules";
 import type { CardDeck, CardDeckCard } from "@/lib/types";
-import { uploadAdminAsset } from "@/components/admin/uploadAdminAsset";
 
 type CardDeckForm = {
   name: string;
@@ -120,13 +119,61 @@ export function CardDeckManager({
     update("cards", cards);
   }
 
-  async function uploadAsset(file: File, key: string): Promise<string | null> {
+  async function uploadToR2(file: File, key: string): Promise<string | null> {
     setUploadingKey(key);
     setStatus(null);
     try {
-      return await uploadAdminAsset(file);
+      const presignResponse = await fetch(
+        "/api/admin/card-decks/upload/presign",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fileName: file.name,
+            contentType: file.type,
+            size: file.size,
+          }),
+        },
+      );
+      const presignData = (await presignResponse.json().catch(() => ({}))) as {
+        putUrl?: unknown;
+        publicUrl?: unknown;
+        contentType?: unknown;
+        error?: string;
+      };
+      if (!presignResponse.ok) {
+        throw new Error(presignData.error || "Could not prepare upload.");
+      }
+      if (
+        typeof presignData.putUrl !== "string" ||
+        typeof presignData.publicUrl !== "string" ||
+        typeof presignData.contentType !== "string"
+      ) {
+        throw new Error("The server returned an invalid R2 upload response.");
+      }
+
+      let uploadResponse: Response;
+      try {
+        uploadResponse = await fetch(presignData.putUrl, {
+          method: "PUT",
+          headers: { "Content-Type": presignData.contentType },
+          body: file,
+        });
+      } catch {
+        throw new Error(
+          "Could not reach Cloudflare R2. Check that bucket CORS allows PUT from this admin origin with the Content-Type header.",
+        );
+      }
+      if (!uploadResponse.ok) {
+        throw new Error(
+          `Cloudflare R2 upload failed (HTTP ${uploadResponse.status}). Check the bucket CORS settings.`,
+        );
+      }
+      return presignData.publicUrl;
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Upload failed.");
+      setStatus(
+        error instanceof Error ? error.message : "Upload failed.",
+      );
       return null;
     } finally {
       setUploadingKey(null);
@@ -283,7 +330,7 @@ export function CardDeckManager({
                   const file = input.files?.[0];
                   input.value = "";
                   if (!file) return;
-                  const url = await uploadAsset(file, "cardBack");
+                  const url = await uploadToR2(file, "cardBack");
                   if (url) update("cardBackUrl", url);
                 }}
               />
@@ -325,7 +372,7 @@ export function CardDeckManager({
                   const file = input.files?.[0];
                   input.value = "";
                   if (!file) return;
-                  const url = await uploadAsset(file, "audio");
+                  const url = await uploadToR2(file, "audio");
                   if (url) update("audioUrl", url);
                 }}
               />
@@ -390,7 +437,7 @@ export function CardDeckManager({
                         const file = input.files?.[0];
                         input.value = "";
                         if (!file) return;
-                        const url = await uploadAsset(file, `card-${index}`);
+                        const url = await uploadToR2(file, `card-${index}`);
                         if (url) updateCard(index, { imageUrl: url });
                       }}
                     />
