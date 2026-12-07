@@ -8,6 +8,7 @@ import {
 import type {
   CardDeck,
   CardDeckCard,
+  EdgingGame,
   GuideProduct,
   RitualPack,
   SiteContent,
@@ -931,6 +932,66 @@ export async function deleteCardDeck(id: string): Promise<boolean> {
   const next = cardDecks.filter((cardDeck) => cardDeck.id !== id);
   if (next.length === cardDecks.length) return false;
   content.cardDecks = next;
+  await writeContent(content);
+  return true;
+}
+
+export async function getEdgingGames(): Promise<EdgingGame[]> {
+  const content = await readContent();
+  return [...(content.edgingGames ?? [])];
+}
+
+export async function getEdgingGameById(id: string): Promise<EdgingGame | null> {
+  const edgingGames = await getEdgingGames();
+  return edgingGames.find((game) => game.id === id) ?? null;
+}
+
+export type EdgingGameInput = Omit<EdgingGame, "id" | "createdAt">;
+
+export async function createEdgingGame(
+  input: EdgingGameInput,
+): Promise<EdgingGame> {
+  const content = await readContent();
+  const edgingGames = content.edgingGames ?? [];
+  const edgingGame: EdgingGame = {
+    ...input,
+    images: [...input.images],
+    id: `edging-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    createdAt: new Date().toISOString(),
+  };
+  content.edgingGames = [edgingGame, ...edgingGames];
+  await writeContent(content);
+  return edgingGame;
+}
+
+export async function updateEdgingGame(
+  id: string,
+  input: EdgingGameInput,
+): Promise<EdgingGame | null> {
+  const content = await readContent();
+  const edgingGames = content.edgingGames ?? [];
+  const index = edgingGames.findIndex((game) => game.id === id);
+  if (index === -1) return null;
+
+  const updated: EdgingGame = {
+    ...edgingGames[index],
+    ...input,
+    images: [...input.images],
+    id,
+  };
+  content.edgingGames = edgingGames.map((game, itemIndex) =>
+    itemIndex === index ? updated : game,
+  );
+  await writeContent(content);
+  return updated;
+}
+
+export async function deleteEdgingGame(id: string): Promise<boolean> {
+  const content = await readContent();
+  const edgingGames = content.edgingGames ?? [];
+  const next = edgingGames.filter((game) => game.id !== id);
+  if (next.length === edgingGames.length) return false;
+  content.edgingGames = next;
   await writeContent(content);
   return true;
 }

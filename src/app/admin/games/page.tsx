@@ -2,15 +2,16 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { GamesNav } from "@/components/admin/GamesNav";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { getCardDecks, getRituals } from "@/lib/content/store";
+import { getCardDecks, getEdgingGames, getRituals } from "@/lib/content/store";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminGamesPage() {
   if (!(await isAdminAuthenticated())) redirect("/admin/login");
-  const [rituals, cardDecks] = await Promise.all([
+  const [rituals, cardDecks, edgingGames] = await Promise.all([
     getRituals(),
     getCardDecks(),
+    getEdgingGames(),
   ]);
 
   return (
@@ -37,6 +38,13 @@ export default async function AdminGamesPage() {
           <p>{cardDecks.length} saved card decks</p>
           <Link className="admin-btn" href="/admin/games/card-decks">
             Manage Card Decks
+          </Link>
+        </article>
+        <article className="admin-card admin-games-card">
+          <h2>Edging Games</h2>
+          <p>{edgingGames.length} saved edging games</p>
+          <Link className="admin-btn" href="/admin/games/edging-games">
+            Manage Edging Games
           </Link>
         </article>
       </div>

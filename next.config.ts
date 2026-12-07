@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/admin/card-decks/[id]/download": ["./source/card-deck/index.html"],
+    "/api/admin/edging-games/[id]/download": ["./source/edging-game/index.html"],
   },
   turbopack: {
     rules: {

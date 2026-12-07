@@ -3,7 +3,7 @@ import Link from "next/link";
 export function GamesNav({
   active,
 }: {
-  active: "games" | "rituals" | "card-decks";
+  active: "games" | "rituals" | "card-decks" | "edging-games";
 }) {
   const links = [
     { href: "/admin/games", label: "Games", id: "games" },
@@ -12,6 +12,11 @@ export function GamesNav({
       href: "/admin/games/card-decks",
       label: "Card Decks",
       id: "card-decks",
+    },
+    {
+      href: "/admin/games/edging-games",
+      label: "Edging Games",
+      id: "edging-games",
     },
   ] as const;
 

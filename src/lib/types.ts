@@ -109,12 +109,22 @@ export type CardDeck = {
   createdAt: string;
 };
 
+export type EdgingGame = {
+  id: string;
+  name: string;
+  description: string;
+  images: string[];
+  audioUrl?: string;
+  createdAt: string;
+};
+
 export type SiteContent = {
   sections: SiteSection[];
   works: SiteWork[];
   guides?: GuideProduct[];
   rituals?: RitualPack[];
   cardDecks?: CardDeck[];
+  edgingGames?: EdgingGame[];
   site: {
     title: string;
     tagline: string;
