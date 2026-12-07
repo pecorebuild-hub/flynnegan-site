@@ -2125,7 +2125,7 @@
        LOCKOUT ("Hands to the desk!") & VERDICT
        ===================================================================== */
     function triggerLockout() {
-      if (isLocked || roundFinished) return;
+      if (isLocked || roundFinished || lockCount >= lockLimit) return;
       isLocked = true;
       lockCount += 1;
       lastPointer = null;
@@ -2170,19 +2170,15 @@
       viewport.classList.remove("locked");
       isLocked = false;
 
-      if (lockCount >= lockLimit && clearedRatio >= CREATOR_CONFIG.CLEAR_THRESHOLD) {
-        showVerdict();
-      } else {
-        if (lockCount >= lockLimit && clearedRatio < CREATOR_CONFIG.CLEAR_THRESHOLD) {
-          const hint = document.getElementById("rubHintBadge");
-          hint.textContent = "Keep rubbing — clear 90% to finish!";
-          hint.classList.remove("hidden");
-        }
-        tension = 22;
-        totalActiveRubMs = 0;
-        nextRandomAmbushMs = getNextAmbushDelay();
-        updateTensionUI();
+      if (lockCount >= lockLimit) {
+        showVerdict(true);
+        return;
       }
+
+      tension = 22;
+      totalActiveRubMs = 0;
+      nextRandomAmbushMs = getNextAmbushDelay();
+      updateTensionUI();
     }
 
     function triggerFogTaunt() {
@@ -2206,10 +2202,12 @@
       hintEl.classList.remove("hidden");
     }
 
-    function showVerdict() {
-      estimateClearedFog(true);
+    function showVerdict(interruptionsSpent = false) {
+      if (roundFinished) return;
       roundFinished = true;
-      const isGranted = Math.random() < 0.5;
+      estimateClearedFog(true);
+      const unlocked = clearedRatio >= CREATOR_CONFIG.CLEAR_THRESHOLD;
+      const isGranted = interruptionsSpent && !unlocked ? false : Math.random() < 0.5;
       const verdictText = isGranted ? "You can release now" : "Release Denied";
       const pool = isGranted ? GRANTED_QUOTES : DENIED_QUOTES;
       const quote = pool[Math.floor(Math.random() * pool.length)];
@@ -2217,7 +2215,7 @@
       playVerdictCue(isGranted);
 
       const clearedPct = Math.round(clearedRatio * 100);
-      const unlocked = clearedRatio >= 0.90;
+      const targetPct = Math.round(CREATOR_CONFIG.CLEAR_THRESHOLD * 100);
 
       if (unlocked && currentImage) {
         unplayedIds.delete(currentImage.id);
@@ -2245,7 +2243,7 @@
       if (!unlocked) {
         nextBtn.textContent = remainingCount > 0 ? `Next Image (${remainingCount} Left)` : "Try Again";
         document.getElementById("verdictNote").textContent =
-          `You cleared ${clearedPct}% of the mist (90% required to unlock). This image was NOT added to your Gallery and stays in the pool.`;
+          `You cleared ${clearedPct}% of the mist (${targetPct}% required to unlock). This image was NOT added to your Gallery and stays in the pool.`;
       } else if (remainingCount > 0) {
         nextBtn.textContent = `Continue (${remainingCount} Left)`;
         document.getElementById("verdictNote").textContent =
@@ -2262,18 +2260,23 @@
     /* =====================================================================
        ROUND MANAGEMENT & IMAGE POOL
        ===================================================================== */
-    function pickNextImage() {
+    function pickNextImage(avoidId) {
       if (unplayedIds.size === 0) {
         unplayedIds = new Set(allImages.map(img => img.id));
       }
-      const candidates = allImages.filter(img => unplayedIds.has(img.id));
+      let candidates = allImages.filter(img => unplayedIds.has(img.id));
+      if (avoidId && candidates.length > 1) {
+        const others = candidates.filter(img => img.id !== avoidId);
+        if (others.length > 0) candidates = others;
+      }
       return candidates[Math.floor(Math.random() * candidates.length)];
     }
 
     function startNextRound() {
+      const previousId = currentImage ? currentImage.id : null;
       document.getElementById("verdictModal").classList.remove("open");
 
-      currentImage = pickNextImage();
+      currentImage = pickNextImage(previousId);
       tension = 0;
       lockCount = 0;
       isLocked = false;
@@ -2291,7 +2294,9 @@
       };
       targetImage.src = currentImage.src;
       ambientBg.style.backgroundImage = `url('${currentImage.src}')`;
-      document.getElementById("rubHintBadge").classList.remove("hidden");
+      const hint = document.getElementById("rubHintBadge");
+      hint.textContent = "Rub rapidly with cursor or finger to clear the fog";
+      hint.classList.remove("hidden");
 
       resizeAndFillFog(false);
       updateBlurAndFogHUD();
