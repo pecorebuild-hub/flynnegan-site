@@ -1608,7 +1608,18 @@
     const viewport = document.getElementById("gameViewport");
     const fogCanvas = document.getElementById("fogCanvas");
     const fogCtx = fogCanvas.getContext("2d", { willReadFrequently: true });
+    const maskCanvas = document.createElement("canvas");
+    const maskCtx = maskCanvas.getContext("2d", { willReadFrequently: true });
     const targetImage = document.getElementById("targetImage");
+    let fogRoundId = 0;
+    let fogSampleRect = null;
+
+    function resetDrawState(ctx) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+      ctx.filter = "none";
+    }
     const ambientBg = document.getElementById("ambientBg");
 
     /* =====================================================================
@@ -1883,32 +1894,58 @@
       const rect = viewport.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
 
-      let snapshot = null;
-      if (preserveCleared && fogCanvas.width > 0 && fogCanvas.height > 0) {
-        snapshot = document.createElement("canvas");
-        snapshot.width = fogCanvas.width;
-        snapshot.height = fogCanvas.height;
-        snapshot.getContext("2d").drawImage(fogCanvas, 0, 0);
+      const canPreserve = preserveCleared && fogCanvas.width > 0 && fogCanvas.height > 0;
+      let fogSnapshot = null;
+      let maskSnapshot = null;
+      if (canPreserve) {
+        fogSnapshot = document.createElement("canvas");
+        fogSnapshot.width = fogCanvas.width;
+        fogSnapshot.height = fogCanvas.height;
+        fogSnapshot.getContext("2d").drawImage(fogCanvas, 0, 0);
+        maskSnapshot = document.createElement("canvas");
+        maskSnapshot.width = maskCanvas.width;
+        maskSnapshot.height = maskCanvas.height;
+        maskSnapshot.getContext("2d").drawImage(maskCanvas, 0, 0);
       }
 
       fogCanvas.width = Math.floor(rect.width);
       fogCanvas.height = Math.floor(rect.height);
+      resetDrawState(fogCtx);
 
-      if (snapshot) {
-        fogCtx.drawImage(snapshot, 0, 0, fogCanvas.width, fogCanvas.height);
+      if (fogSnapshot && maskSnapshot) {
+        fogCtx.drawImage(fogSnapshot, 0, 0, fogCanvas.width, fogCanvas.height);
+        maskCanvas.width = fogCanvas.width;
+        maskCanvas.height = fogCanvas.height;
+        resetDrawState(maskCtx);
+        maskCtx.drawImage(maskSnapshot, 0, 0, maskCanvas.width, maskCanvas.height);
       } else {
         paintInitialFog();
       }
     }
 
+    function resetFogMask() {
+      maskCanvas.width = fogCanvas.width;
+      maskCanvas.height = fogCanvas.height;
+      resetDrawState(maskCtx);
+      maskCtx.fillStyle = "#000";
+      maskCtx.fillRect(0, 0, maskCanvas.width, maskCanvas.height);
+    }
+
     function paintInitialFog() {
       const w = fogCanvas.width;
       const h = fogCanvas.height;
-      fogCtx.globalCompositeOperation = "source-over";
+      resetDrawState(fogCtx);
       fogCtx.clearRect(0, 0, w, h);
 
+      const imageReady = targetImage.complete && targetImage.naturalWidth > 0;
+      fogSampleRect = null;
+      if (!imageReady) {
+        fogCtx.fillStyle = "#07070c";
+        fogCtx.fillRect(0, 0, w, h);
+      }
+
       // Draw blurred image base if loaded so unwiped areas are blurred & fogged, while wiped areas are crystal sharp
-      if (targetImage.complete && targetImage.naturalWidth > 0) {
+      if (imageReady) {
         const pad = 10;
         const availW = Math.max(1, w - pad * 2);
         const availH = Math.max(1, h - pad * 2);
@@ -1917,12 +1954,14 @@
         const drawH = targetImage.naturalHeight * scale;
         const drawX = (w - drawW) / 2;
         const drawY = (h - drawH) / 2;
+        fogSampleRect = { x: drawX, y: drawY, w: drawW, h: drawH };
 
         fogCtx.save();
         fogCtx.filter = "blur(26px) brightness(0.62)";
         fogCtx.drawImage(targetImage, drawX, drawY, drawW, drawH);
         fogCtx.restore();
       }
+      resetDrawState(fogCtx);
 
       const grad = fogCtx.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
       grad.addColorStop(0, "rgba(24, 21, 32, 0.72)");
@@ -1944,32 +1983,38 @@
         fogCtx.arc(cx, cy, r, 0, Math.PI * 2);
         fogCtx.fill();
       }
+      resetFogMask();
     }
 
     function eraseFogStroke(x1, y1, x2, y2) {
+      stampFogErase(fogCtx, x1, y1, x2, y2);
+      stampFogErase(maskCtx, x1, y1, x2, y2);
+    }
+
+    function stampFogErase(ctx, x1, y1, x2, y2) {
       const radius = Math.max(16, Math.min(fogCanvas.width, fogCanvas.height) * 0.032);
       const dist = Math.hypot(x2 - x1, y2 - y1);
       const steps = Math.max(1, Math.ceil(dist / (radius * 0.35)));
 
-      fogCtx.save();
-      fogCtx.globalCompositeOperation = "destination-out";
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-out";
 
       for (let i = 0; i <= steps; i++) {
         const t = i / steps;
         const x = x1 + (x2 - x1) * t;
         const y = y1 + (y2 - y1) * t;
 
-        const g = fogCtx.createRadialGradient(x, y, radius * 0.12, x, y, radius);
+        const g = ctx.createRadialGradient(x, y, radius * 0.12, x, y, radius);
         g.addColorStop(0, "rgba(0, 0, 0, 0.38)");
         g.addColorStop(0.55, "rgba(0, 0, 0, 0.18)");
         g.addColorStop(1, "rgba(0, 0, 0, 0)");
 
-        fogCtx.fillStyle = g;
-        fogCtx.beginPath();
-        fogCtx.arc(x, y, radius, 0, Math.PI * 2);
-        fogCtx.fill();
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
       }
-      fogCtx.restore();
+      ctx.restore();
     }
 
     let sampleCounter = 0;
@@ -1982,18 +2027,25 @@
       if (w === 0 || h === 0) return;
 
       try {
-        const data = fogCtx.getImageData(0, 0, w, h).data;
+        const sample = fogSampleRect || { x: 0, y: 0, w: maskCanvas.width, h: maskCanvas.height };
+        const sampleX = Math.max(0, Math.floor(sample.x));
+        const sampleY = Math.max(0, Math.floor(sample.y));
+        const sampleW = Math.min(maskCanvas.width - sampleX, Math.floor(sample.w));
+        const sampleH = Math.min(maskCanvas.height - sampleY, Math.floor(sample.h));
+        if (sampleW <= 0 || sampleH <= 0) return;
+
+        const data = maskCtx.getImageData(sampleX, sampleY, sampleW, sampleH).data;
         let cleared = 0;
         let total = 0;
-        const stride = 24 * 4;
+        const stride = 16 * 4;
         for (let i = 3; i < data.length; i += stride) {
           total++;
-          if (data[i] < 110) cleared++;
+          if (data[i] < 200) cleared++;
         }
         clearedRatio = total > 0 ? Math.min(1, cleared / total) : 0;
         updateBlurAndFogHUD();
-        if (!isLocked && !roundFinished && clearedRatio >= 0.92) {
-          showVerdict();
+        if (!isLocked && !roundFinished && clearedRatio >= CREATOR_CONFIG.CLEAR_THRESHOLD) {
+          showGallerySuccess();
         }
       } catch (e) {}
     }
@@ -2005,9 +2057,6 @@
       document.getElementById("fogFill").style.width = `${Math.min(100, Math.round((clearedRatio / CREATOR_CONFIG.CLEAR_THRESHOLD) * 100))}%`;
       if (pct >= 12 && lockCount < lockLimit) {
         document.getElementById("rubHintBadge").classList.add("hidden");
-      }
-      if (!isLocked && !roundFinished && lockCount >= lockLimit && clearedRatio >= CREATOR_CONFIG.CLEAR_THRESHOLD) {
-        showVerdict();
       }
     }
 
@@ -2032,6 +2081,7 @@
         lastPointer = { x, y };
         lastRubTimestamp = now;
         eraseFogStroke(x, y, x, y);
+        estimateClearedFog();
         return;
       }
 
@@ -2171,7 +2221,8 @@
       isLocked = false;
 
       if (lockCount >= lockLimit) {
-        showVerdict(true);
+        estimateClearedFog(true);
+        if (!roundFinished) showVerdict();
         return;
       }
 
@@ -2202,57 +2253,64 @@
       hintEl.classList.remove("hidden");
     }
 
-    function showVerdict(interruptionsSpent = false) {
+    function showGallerySuccess() {
       if (roundFinished) return;
       roundFinished = true;
-      estimateClearedFog(true);
-      const unlocked = clearedRatio >= CREATOR_CONFIG.CLEAR_THRESHOLD;
-      const isGranted = interruptionsSpent && !unlocked ? false : Math.random() < 0.5;
-      const verdictText = isGranted ? "You can release now" : "Release Denied";
-      const pool = isGranted ? GRANTED_QUOTES : DENIED_QUOTES;
-      const quote = pool[Math.floor(Math.random() * pool.length)];
 
-      playVerdictCue(isGranted);
+      if (currentImage && !galleryItems.some((item) => item.id === currentImage.id)) {
+        unplayedIds.delete(currentImage.id);
+        galleryItems.push({
+          ...currentImage,
+          verdict: "Saved to Gallery",
+          granted: true
+        });
+        renderGallery();
+      }
+      updateLocksHUD();
+
+      const clearedPct = Math.round(clearedRatio * 100);
+      const badge = document.getElementById("verdictBadge");
+      const title = document.getElementById("verdictTitle");
+      badge.className = "verdict-badge granted";
+      badge.textContent = "Veil Cleared";
+      title.className = "verdict-title granted";
+      title.textContent = "Saved to Gallery";
+      document.getElementById("verdictQuote").textContent =
+        "The mist is gone. This image is now in your Gallery.";
+
+      const remainingCount = unplayedIds.size;
+      const nextBtn = document.getElementById("nextRoundBtn");
+      nextBtn.textContent = remainingCount > 0 ? `Next Image (${remainingCount} Left)` : "Replay Full Pool";
+      document.getElementById("verdictNote").textContent = remainingCount > 0
+        ? `You cleared ${clearedPct}% of the mist. This image has been added to your Gallery.`
+        : `You cleared ${clearedPct}% of the mist. Every image is now in your Gallery.`;
+
+      playVerdictCue(true);
+      document.getElementById("verdictModal").classList.add("open");
+    }
+
+    function showVerdict() {
+      if (roundFinished) return;
+      roundFinished = true;
+      const quote = DENIED_QUOTES[Math.floor(Math.random() * DENIED_QUOTES.length)];
+
+      playVerdictCue(false);
 
       const clearedPct = Math.round(clearedRatio * 100);
       const targetPct = Math.round(CREATOR_CONFIG.CLEAR_THRESHOLD * 100);
-
-      if (unlocked && currentImage) {
-        unplayedIds.delete(currentImage.id);
-        if (!galleryItems.some(g => g.id === currentImage.id)) {
-          galleryItems.push({
-            ...currentImage,
-            verdict: verdictText,
-            granted: isGranted
-          });
-          renderGallery();
-        }
-      }
-
       const badge = document.getElementById("verdictBadge");
       const title = document.getElementById("verdictTitle");
-      badge.className = "verdict-badge " + (isGranted ? "granted" : "denied");
-      badge.textContent = isGranted ? "Permission Granted" : "Mercy Withheld";
-
-      title.className = "verdict-title " + (isGranted ? "granted" : "denied");
-      title.textContent = verdictText;
+      badge.className = "verdict-badge denied";
+      badge.textContent = "Mercy Withheld";
+      title.className = "verdict-title denied";
+      title.textContent = "Release Denied";
       document.getElementById("verdictQuote").textContent = quote;
 
       const remainingCount = unplayedIds.size;
       const nextBtn = document.getElementById("nextRoundBtn");
-      if (!unlocked) {
-        nextBtn.textContent = remainingCount > 0 ? `Next Image (${remainingCount} Left)` : "Try Again";
-        document.getElementById("verdictNote").textContent =
-          `You cleared ${clearedPct}% of the mist (${targetPct}% required to unlock). This image was NOT added to your Gallery and stays in the pool.`;
-      } else if (remainingCount > 0) {
-        nextBtn.textContent = `Continue (${remainingCount} Left)`;
-        document.getElementById("verdictNote").textContent =
-          `You cleared ${clearedPct}% of the mist! This image has been saved to your Gallery.`;
-      } else {
-        nextBtn.textContent = "Replay Full Pool";
-        document.getElementById("verdictNote").textContent =
-          "You have unlocked every image in this deck! All pieces remain in your Gallery.";
-      }
+      nextBtn.textContent = remainingCount > 0 ? `Next Image (${remainingCount} Left)` : "Try Again";
+      document.getElementById("verdictNote").textContent =
+        `You cleared ${clearedPct}% of the mist (${targetPct}% required to unlock). This image was NOT added to your Gallery and stays in the pool.`;
 
       document.getElementById("verdictModal").classList.add("open");
     }
@@ -2276,6 +2334,8 @@
       const previousId = currentImage ? currentImage.id : null;
       document.getElementById("verdictModal").classList.remove("open");
 
+      fogRoundId += 1;
+      const roundAtStart = fogRoundId;
       currentImage = pickNextImage(previousId);
       tension = 0;
       lockCount = 0;
@@ -2288,9 +2348,8 @@
 
       targetImage.onload = () => {
         document.getElementById("pageLoader").classList.add("hidden");
-        if (clearedRatio === 0 && !roundFinished) {
-          resizeAndFillFog(false);
-        }
+        if (roundAtStart !== fogRoundId) return;
+        resizeAndFillFog(false);
       };
       targetImage.src = currentImage.src;
       ambientBg.style.backgroundImage = `url('${currentImage.src}')`;
