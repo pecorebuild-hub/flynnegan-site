@@ -9,6 +9,21 @@ const AUTO_OPEN_DELAY_MS = 5000;
 
 type TallyPopupOptions = {
   hiddenFields?: Record<string, string>;
+  emoji?: {
+    text: string;
+    animation:
+      | "none"
+      | "wave"
+      | "tada"
+      | "heart-beat"
+      | "spin"
+      | "flash"
+      | "bounce"
+      | "rubber-band"
+      | "head-shake";
+  };
+  layout?: "default" | "modal";
+  width?: number;
   onClose?: () => void;
   onSubmit?: () => void;
 };
@@ -41,74 +56,82 @@ function currentSite(): "main" | "music" {
     : "main";
 }
 
+function hasSeen(): boolean {
+  try {
+    return sessionStorage.getItem(SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markSeen() {
+  try {
+    sessionStorage.setItem(SEEN_KEY, "1");
+  } catch {
+    // sessionStorage may be blocked
+  }
+}
+
+function isSkippedPath(pathname: string): boolean {
+  return (
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/preview") ||
+    pathname.startsWith("/feedback")
+  );
+}
+
 export function TallyFeedback() {
   const pathname = usePathname();
   const autoOpened = useRef(false);
 
   useEffect(() => {
-    if (pathname.startsWith("/admin") || pathname.startsWith("/preview")) {
-      return;
-    }
+    if (isSkippedPath(pathname)) return;
 
     const open = () => {
-      window.Tally?.openPopup(TALLY_FORM_ID, {
+      if (!window.Tally || hasSeen()) return;
+      markSeen();
+      window.Tally.openPopup(TALLY_FORM_ID, {
         hiddenFields: {
           originPage: window.location.pathname,
           site: currentSite(),
         },
+        emoji: { text: "👋", animation: "wave" },
       });
     };
 
-    const button = document.getElementById("tally-feedback-fab");
-    const onClick = (event: Event) => {
-      event.preventDefault();
-      open();
+    const onMouseLeave = (event: MouseEvent) => {
+      if (event.clientY <= 0) open();
     };
-    button?.addEventListener("click", onClick);
+    const onVisibilityChange = () => {
+      if (document.hidden) open();
+    };
+    document.addEventListener("mouseleave", onMouseLeave);
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     let timer: ReturnType<typeof setTimeout> | undefined;
-    try {
-      const seen = localStorage.getItem(SEEN_KEY) === "1";
-      if (!seen && !autoOpened.current) {
-        timer = setTimeout(() => {
-          if (autoOpened.current || localStorage.getItem(SEEN_KEY) === "1") {
-            return;
-          }
-          if (!isAgeVerified() || !window.Tally) return;
-          autoOpened.current = true;
-          window.Tally.openPopup(TALLY_FORM_ID, {
-            hiddenFields: {
-              originPage: window.location.pathname,
-              site: currentSite(),
-            },
-            onClose: () => {
-              try {
-                localStorage.setItem(SEEN_KEY, "1");
-              } catch {
-                // ignore
-              }
-            },
-            onSubmit: () => {
-              try {
-                localStorage.setItem(SEEN_KEY, "1");
-              } catch {
-                // ignore
-              }
-            },
-          });
-        }, AUTO_OPEN_DELAY_MS);
-      }
-    } catch {
-      // localStorage may be blocked
+    if (!autoOpened.current && !hasSeen() && isAgeVerified() && window.Tally) {
+      timer = setTimeout(() => {
+        if (autoOpened.current || hasSeen()) return;
+        autoOpened.current = true;
+        markSeen();
+        window.Tally?.openPopup(TALLY_FORM_ID, {
+          hiddenFields: {
+            originPage: window.location.pathname,
+            site: currentSite(),
+          },
+          emoji: { text: "👋", animation: "wave" },
+        });
+      }, AUTO_OPEN_DELAY_MS);
     }
 
     return () => {
-      button?.removeEventListener("click", onClick);
+      document.removeEventListener("mouseleave", onMouseLeave);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       if (timer) clearTimeout(timer);
     };
   }, [pathname]);
 
-  if (pathname.startsWith("/admin") || pathname.startsWith("/preview")) {
+  if (isSkippedPath(pathname)) {
     return null;
   }
 
@@ -117,9 +140,17 @@ export function TallyFeedback() {
       id="tally-feedback-fab"
       type="button"
       className="tally-fab"
-      data-tally-open={TALLY_FORM_ID}
-      data-tally-emoji-text="👋"
-      data-tally-emoji-animation="wave"
+      onClick={(event) => {
+        event.preventDefault();
+        if (!window.Tally) return;
+        window.Tally.openPopup(TALLY_FORM_ID, {
+          hiddenFields: {
+            originPage: window.location.pathname,
+            site: currentSite(),
+          },
+          emoji: { text: "👋", animation: "wave" },
+        });
+      }}
     >
       Feedback 👋
     </button>
