@@ -9,7 +9,7 @@ export function InformationContent() {
           <a href="mailto:flynnflynn.egan@gmail.com">flynnflynn.egan@gmail.com</a>
         </p>
         <p>
-          <strong>Purchase:</strong>{" "}
+          <strong>Support me:</strong>{" "}
           <a
             href="https://throne.com/flynnegan/"
             target="_blank"
@@ -80,6 +80,13 @@ export function InformationContent() {
           <br />
           Digital Mixed Media, Prints on Aluminium
         </p>
+        <p>
+          <strong>[3] Pink (2026)</strong>
+          <br />
+          Digital Mixed Media &amp; Fine Art Prints
+          <br />
+          Vulnerable and tender men and flowers.
+        </p>
       </section>
 
       <hr className="rule" />
@@ -117,6 +124,41 @@ export function InformationContent() {
       <hr className="rule" />
 
       <section className="info-block">
+        <h2>Music — False Equivalence</h2>
+        <p>
+          Queer post-punk and coldwave band, fronted by Flynn Egan.
+          <br>
+          Bandcamp → 
+          <a
+            href="https://falseequavalence.bandcamp.com"
+            target="_blank"
+            rel="noreferrer"
+          >
+            https://falseequavalence.bandcamp.com
+          </a>
+          
+          YouTube → 
+          <a
+            href="https://www.youtube.com/@falseequivalence-band"
+            target="_blank"
+            rel="noreferrer"
+          >
+            https://www.youtube.com/@falseequivalence-band
+          </a>
+          SoundCloud → 
+          <a
+            href="https://soundcloud.com/flynn-egan/false-equivalence"
+            target="_blank"
+            rel="noreferrer"
+          >
+            https://soundcloud.com/flynn-egan/false-equivalence
+          </a>
+        </p>
+      </section>
+
+      <hr className="rule" />
+
+      <section className="info-block">
         <h2>Contacts</h2>
         <p>Direct Inquiries &amp; Orders</p>
         <p>
@@ -127,7 +169,7 @@ export function InformationContent() {
             target="_blank"
             rel="noreferrer"
           >
-            https://throne.com/flynnegan/
+            https://throne.com/flynnegan/ or Stacked.
           </a>
         </p>
         <p>
