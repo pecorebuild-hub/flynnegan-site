@@ -127,7 +127,7 @@ export function InformationContent() {
         <h2>Music — False Equivalence</h2>
         <p>
           Queer post-punk and coldwave band, fronted by Flynn Egan.
-          <br>
+          <br />
           Bandcamp → 
           <a
             href="https://falseequavalence.bandcamp.com"
