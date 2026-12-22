@@ -127,7 +127,8 @@ export function InformationContent() {
         <h2>Music — False Equivalence</h2>
         <p>
           Queer post-punk and coldwave band, fronted by Flynn Egan.
-          <br />
+        </p>  
+        <p>
           Bandcamp → 
           <a
             href="https://falseequavalence.bandcamp.com"
@@ -136,8 +137,8 @@ export function InformationContent() {
           >
             https://falseequavalence.bandcamp.com
           </a>
-          
-          YouTube → 
+        </p>
+        <p>YouTube → 
           <a
             href="https://www.youtube.com/@falseequivalence-band"
             target="_blank"
@@ -145,7 +146,8 @@ export function InformationContent() {
           >
             https://www.youtube.com/@falseequivalence-band
           </a>
-          SoundCloud → 
+        </p>
+        <p>SoundCloud → 
           <a
             href="https://soundcloud.com/flynn-egan/false-equivalence"
             target="_blank"
@@ -153,7 +155,7 @@ export function InformationContent() {
           >
             https://soundcloud.com/flynn-egan/false-equivalence
           </a>
-        </p>
+        </p>     
       </section>
 
       <hr className="rule" />
