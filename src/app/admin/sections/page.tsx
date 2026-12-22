@@ -8,11 +8,13 @@ type Section = {
   title: string;
   sortOrder: number;
   showInNav: boolean;
+  site?: "main" | "music";
 };
 
 export default function AdminSectionsPage() {
   const [sections, setSections] = useState<Section[]>([]);
   const [title, setTitle] = useState("");
+  const [site, setSite] = useState<"main" | "music">("main");
   const [error, setError] = useState("");
 
   async function load() {
@@ -46,7 +48,7 @@ export default function AdminSectionsPage() {
     const response = await fetch("/api/admin/sections", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title }),
+      body: JSON.stringify({ title, site }),
     });
     if (!response.ok) {
       const data = await response.json();
@@ -54,6 +56,16 @@ export default function AdminSectionsPage() {
       return;
     }
     setTitle("");
+    setSite("main");
+    await load();
+  }
+
+  async function onSiteChange(id: number, site: "main" | "music") {
+    await fetch("/api/admin/sections", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, site }),
+    });
     await load();
   }
 
@@ -80,6 +92,16 @@ export default function AdminSectionsPage() {
             required
           />
         </label>
+        <label>
+          Site
+          <select
+            value={site}
+            onChange={(e) => setSite(e.target.value as "main" | "music")}
+          >
+            <option value="main">Main site (gayart.studio)</option>
+            <option value="music">Music (falseequivalence.gayart.studio)</option>
+          </select>
+        </label>
         <button type="submit">Add section</button>
       </form>
 
@@ -89,6 +111,7 @@ export default function AdminSectionsPage() {
             <tr>
               <th>Title</th>
               <th>Slug</th>
+              <th>Site</th>
               <th>Order</th>
               <th />
             </tr>
@@ -98,6 +121,20 @@ export default function AdminSectionsPage() {
               <tr key={section.id}>
                 <td>{section.title}</td>
                 <td>{section.slug}</td>
+                <td>
+                  <select
+                    value={section.site ?? "main"}
+                    onChange={(e) =>
+                      onSiteChange(
+                        section.id,
+                        e.target.value as "main" | "music",
+                      )
+                    }
+                  >
+                    <option value="main">Main</option>
+                    <option value="music">Music</option>
+                  </select>
+                </td>
                 <td>{section.sortOrder}</td>
                 <td>
                   <button

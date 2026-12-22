@@ -28,6 +28,8 @@ export default async function EditWorkPage({ params }: Props) {
           year: work.year || "",
           price: work.price || "",
           buyUrl: work.buyUrl || "",
+          linkLabel: work.linkLabel || "",
+          embedCode: work.embedCode || "",
           prodigiSku: work.prodigiSku || "",
           altLabel: work.altLabel || "",
           altDescription: work.altDescription || "",

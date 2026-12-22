@@ -14,10 +14,25 @@ function priceLabel(price: string | null) {
   return price.startsWith("$") ? price : `$${price}`;
 }
 
+export function actionLabel(work: SiteWork): string | null {
+  if (work.linkLabel) return work.linkLabel;
+  const price = priceLabel(work.price);
+  return price ? `${price} Buy ▷` : null;
+}
+
+export function EmbedCode({ code }: { code: string | null }) {
+  if (!code) return null;
+  return (
+    <div
+      className="release-embed"
+      dangerouslySetInnerHTML={{ __html: code }}
+    />
+  );
+}
+
 export function WorkCard({ work }: Props) {
   const cover = [...work.images].sort((a, b) => a.sortOrder - b.sortOrder)[0];
   const href = `/${work.sectionSlug}/${work.slug}`;
-  const primaryPrice = priceLabel(work.price);
   const altPrice = priceLabel(work.altPrice);
   const showAlt = workHasAltFormat(work);
 
@@ -36,14 +51,14 @@ export function WorkCard({ work }: Props) {
         <TextBlocks text={work.description} />
         {work.year ? <p className="work-meta-dim">{work.year}</p> : null}
         {work.edition ? <p className="work-meta-dim">{work.edition}</p> : null}
-        {work.buyUrl && primaryPrice ? (
+        {work.buyUrl && actionLabel(work) ? (
           <a
             className="buy-button"
             href={work.buyUrl}
             target="_blank"
             rel="noreferrer"
           >
-            {primaryPrice} Buy ▷
+            {actionLabel(work)}
           </a>
         ) : null}
         {showAlt ? (
@@ -79,6 +94,8 @@ export function WorkCard({ work }: Props) {
           />
         </Link>
       ) : null}
+
+      <EmbedCode code={work.embedCode} />
     </article>
   );
 }

@@ -1557,3 +1557,23 @@ button:active {
     height: 140px;
   }
 }
+
+.release-embed {
+  margin: 1.5rem 0;
+}
+
+.release-embed iframe {
+  display: block;
+  width: 100%;
+  max-width: 700px;
+  height: 120px;
+  border: 0;
+  background: transparent;
+}
+
+.release-embed iframe[src*="youtube"],
+.release-embed iframe[src*="youtu.be"] {
+  aspect-ratio: 16 / 9;
+  height: auto;
+  min-height: 0;
+}

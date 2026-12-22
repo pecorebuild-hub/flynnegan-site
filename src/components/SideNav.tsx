@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SubstackSubscribe } from "@/components/SubstackSubscribe";
 import { PRACTICE_BASE, PRACTICE_NAV } from "@/lib/practice";
+import { MUSIC_SITE_URL } from "@/lib/seo";
 import type { SiteSection } from "@/lib/types";
 import { splitBrandTitle } from "@/lib/types";
 
@@ -44,6 +45,15 @@ export function SideNav({
           >
             Contact me
           </Link>
+          <br />
+          <a
+            href={MUSIC_SITE_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="nav-external"
+          >
+            Music: False Equivalence ↗
+          </a>
         </div>
 
         <div className="nav-selected">

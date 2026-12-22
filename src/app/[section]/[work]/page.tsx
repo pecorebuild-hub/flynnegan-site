@@ -10,28 +10,11 @@ import {
   getWorkBySlug,
 } from "@/lib/content/store";
 import { buildPageMetadata, workJsonLd } from "@/lib/seo";
+import { RESERVED_SLUGS as reserved } from "@/lib/reserved-slugs";
 
 type Props = {
   params: Promise<{ section: string; work: string }>;
 };
-
-const reserved = new Set([
-  "admin",
-  "api",
-  "commissions",
-  "information",
-  "contact",
-  "preview",
-  "work",
-  "decadence",
-  "rituals",
-  "muse-portraits",
-  "philosophy-of-submission",
-  "solo-rituals",
-  "fr",
-  "archetype",
-  "bdsm-practice",
-]);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { section: sectionSlug, work: workSlug } = await params;
@@ -54,13 +37,14 @@ export default async function WorkPage({ params }: Props) {
   if (reserved.has(sectionSlug)) notFound();
 
   const section = await getSectionBySlug(sectionSlug);
-  if (!section) notFound();
+  if (!section || (section.site ?? "main") !== "main") notFound();
 
   const work = await getWorkBySlug(workSlug);
   if (!work || work.sectionSlug !== section.slug) notFound();
+  if ((section.site ?? "main") !== "main") notFound();
 
   const [sections, site] = await Promise.all([
-    getNavSections(),
+    getNavSections("main"),
     getSiteMeta(),
   ]);
 

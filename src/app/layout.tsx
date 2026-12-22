@@ -2,15 +2,13 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import AgeGateModal from "@/components/AgeGateModal";
-import { JsonLd } from "@/components/JsonLd";
+import { HostJsonLd } from "@/components/HostJsonLd";
 import { DEFAULT_FONT_VARIANT } from "@/lib/fonts";
 import {
   SITE_DESCRIPTION,
   SITE_KEYWORDS,
   SITE_NAME,
   SITE_URL,
-  personJsonLd,
-  websiteJsonLd,
 } from "@/lib/seo";
 
 /** Content lives in Neon — never bake seed into a static build. */
@@ -71,8 +69,7 @@ export default function RootLayout({
     <html lang="en" data-font={DEFAULT_FONT_VARIANT}>
       <body>
         <AgeGateModal />
-        <JsonLd data={personJsonLd()} />
-        <JsonLd data={websiteJsonLd()} />
+        <HostJsonLd />
         {children}
         <Analytics />
       </body>

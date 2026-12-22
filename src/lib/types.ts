@@ -1,9 +1,13 @@
+export type SiteId = "main" | "music";
+
 export type SiteSection = {
   id: number;
   slug: string;
   title: string;
   sortOrder: number;
   showInNav: boolean;
+  /** Which site this section belongs to (main domain vs music subdomain). */
+  site: SiteId;
 };
 
 export type SiteWorkImage = {
@@ -32,6 +36,10 @@ export type SiteWork = {
   year: string | null;
   price: string | null;
   buyUrl: string | null;
+  /** Custom button label for the buyUrl link (e.g. "Listen on Bandcamp"). */
+  linkLabel: string | null;
+  /** Raw embed HTML (Bandcamp/YouTube iframe) rendered on the work page. */
+  embedCode: string | null;
   prodigiSku: string | null;
   /** Optional second format (e.g. canvas) */
   altLabel: string | null;

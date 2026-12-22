@@ -5,6 +5,15 @@ export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
   "https://gayart.studio";
 
+export const MUSIC_SITE_URL =
+  process.env.NEXT_PUBLIC_MUSIC_SITE_URL?.replace(/\/$/, "") ||
+  "https://falseequivalence.gayart.studio";
+
+export const MUSIC_SITE_NAME = "False Equivalence";
+export const MUSIC_SITE_TAGLINE = "Queer post-punk coldwave band";
+export const MUSIC_SITE_DESCRIPTION =
+  "False Equivalence — queer post-punk coldwave band. Releases, videos and music.";
+
 export const SITE_NAME = "Flynn Egan. Male Erotic Art";
 export const SITE_TAGLINE =
   "Gay BDSM Erotic Art | Prints & Private Commissions";
@@ -26,9 +35,9 @@ export const SITE_KEYWORDS = [
   "male nude art",
 ];
 
-export function absoluteUrl(path = "/") {
+export function absoluteUrl(path = "/", baseUrl = SITE_URL) {
   if (path.startsWith("http")) return path;
-  return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  return `${baseUrl}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
 export function buildPageMetadata({
@@ -42,6 +51,9 @@ export function buildPageMetadata({
   type = "website",
   locale = "en_US",
   languages,
+  baseUrl = SITE_URL,
+  siteName = SITE_NAME,
+  authorName = "Flynn Egan",
 }: {
   title?: string;
   description?: string;
@@ -55,21 +67,28 @@ export function buildPageMetadata({
   locale?: "en_US" | "fr_FR";
   /** hreflang map, e.g. { en: "/decadence", fr: "/fr/decadence" } */
   languages?: Record<string, string>;
+  /** Canonical/OG base — e.g. MUSIC_SITE_URL for the music subdomain. */
+  baseUrl?: string;
+  siteName?: string;
+  authorName?: string;
 }): Metadata {
-  const pageTitle = title || SITE_NAME;
+  const pageTitle = title || siteName;
   const desc = description || SITE_DESCRIPTION;
-  const url = absoluteUrl(path);
+  const url = absoluteUrl(path, baseUrl);
   const ogImages = (images?.length ? images : []).map((src) => ({
-    url: absoluteUrl(src),
+    url: absoluteUrl(src, baseUrl),
   }));
   const mergedKeywords = Array.from(
-    new Set([...(keywords || []), ...SITE_KEYWORDS]),
+    new Set([
+      ...(keywords || []),
+      ...(baseUrl === SITE_URL ? SITE_KEYWORDS : []),
+    ]),
   );
   const languageAlternates = languages
     ? Object.fromEntries(
         Object.entries(languages).map(([lang, href]) => [
           lang,
-          absoluteUrl(href),
+          absoluteUrl(href, baseUrl),
         ]),
       )
     : undefined;
@@ -84,9 +103,9 @@ export function buildPageMetadata({
         },
     description: desc,
     keywords: mergedKeywords,
-    authors: [{ name: "Flynn Egan", url: SITE_URL }],
-    creator: "Flynn Egan",
-    publisher: "Flynn Egan",
+    authors: [{ name: authorName, url: baseUrl }],
+    creator: authorName,
+    publisher: authorName,
     alternates: {
       canonical: url,
       ...(languageAlternates ? { languages: languageAlternates } : {}),
@@ -98,7 +117,7 @@ export function buildPageMetadata({
       type,
       locale,
       url,
-      siteName: SITE_NAME,
+      siteName,
       title: pageTitle,
       description: desc,
       ...(ogImages.length ? { images: ogImages } : {}),
@@ -306,5 +325,50 @@ export function workJsonLd(work: SiteWork) {
     ...(cover ? { image: cover.url } : {}),
     ...(images.length ? { contentUrl: images } : {}),
     ...(offers.length ? { offers } : {}),
+  };
+}
+
+export function musicGroupJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "MusicGroup",
+    name: MUSIC_SITE_NAME,
+    url: MUSIC_SITE_URL,
+    description: MUSIC_SITE_DESCRIPTION,
+    genre: ["post-punk", "coldwave", "queer"],
+  };
+}
+
+export function musicSiteJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: MUSIC_SITE_NAME,
+    url: MUSIC_SITE_URL,
+    description: MUSIC_SITE_DESCRIPTION,
+    publisher: {
+      "@type": "MusicGroup",
+      name: MUSIC_SITE_NAME,
+      url: MUSIC_SITE_URL,
+    },
+    inLanguage: "en",
+  };
+}
+
+export function musicReleaseJsonLd(work: SiteWork) {
+  const cover = [...work.images].sort((a, b) => a.sortOrder - b.sortOrder)[0];
+  return {
+    "@context": "https://schema.org",
+    "@type": "MusicRecording",
+    name: work.title,
+    url: absoluteUrl(`/${work.sectionSlug}/${work.slug}`, MUSIC_SITE_URL),
+    description: work.longDescription || work.description || work.title,
+    ...(work.year ? { datePublished: work.year } : {}),
+    byArtist: {
+      "@type": "MusicGroup",
+      name: MUSIC_SITE_NAME,
+      url: MUSIC_SITE_URL,
+    },
+    ...(cover ? { image: cover.url } : {}),
   };
 }

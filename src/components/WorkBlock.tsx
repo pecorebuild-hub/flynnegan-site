@@ -1,4 +1,5 @@
 import { BackLink } from "./BackLink";
+import { actionLabel, EmbedCode } from "./WorkCard";
 import { Gallery } from "./Gallery";
 import { TextBlocks } from "./TextBlocks";
 import type { SiteWork } from "@/lib/types";
@@ -15,7 +16,7 @@ function priceLabel(price: string | null) {
 }
 
 export function WorkBlock({ work, sectionSlug }: Props) {
-  const primaryPrice = priceLabel(work.price);
+  const label = actionLabel(work);
   const altPrice = priceLabel(work.altPrice);
   const showAlt = workHasAltFormat(work);
 
@@ -39,17 +40,19 @@ export function WorkBlock({ work, sectionSlug }: Props) {
         {work.year ? <p className="work-meta-dim">{work.year}</p> : null}
         {work.edition ? <p className="work-meta-dim">{work.edition}</p> : null}
         <TextBlocks text={work.longDescription} />
-        {work.buyUrl && primaryPrice ? (
+        {work.buyUrl && label ? (
           <a
             className="buy-button"
             href={work.buyUrl}
             target="_blank"
             rel="noreferrer"
           >
-            {primaryPrice} Buy ▷
+            {label}
           </a>
         ) : null}
       </div>
+
+      <EmbedCode code={work.embedCode} />
 
       <Gallery images={work.images} />
 

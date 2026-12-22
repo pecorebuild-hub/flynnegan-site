@@ -4,7 +4,7 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { uploadAdminImage } from "@/lib/admin-upload";
 
-type Section = { id: number; title: string };
+type Section = { id: number; title: string; site?: string };
 type ImageRow = { url: string; caption: string; sortOrder: number; id?: number };
 
 type Props = {
@@ -20,6 +20,8 @@ type Props = {
     year: string;
     price: string;
     buyUrl: string;
+    linkLabel: string;
+    embedCode: string;
     prodigiSku: string;
     altLabel: string;
     altDescription: string;
@@ -43,6 +45,8 @@ const empty = {
   year: "",
   price: "",
   buyUrl: "",
+  linkLabel: "",
+  embedCode: "",
   prodigiSku: "",
   altLabel: "",
   altDescription: "",
@@ -158,6 +162,8 @@ export function WorkForm({ sections, initial }: Props) {
       year: form.year || null,
       price: form.price || null,
       buyUrl: form.buyUrl || null,
+      linkLabel: form.linkLabel || null,
+      embedCode: form.embedCode || null,
       prodigiSku: form.prodigiSku || null,
       altLabel: form.altLabel || null,
       altDescription: form.altDescription || null,
@@ -286,6 +292,7 @@ export function WorkForm({ sections, initial }: Props) {
           {sections.map((section) => (
             <option key={section.id} value={section.id}>
               {section.title}
+              {section.site === "music" ? " (Music)" : ""}
             </option>
           ))}
         </select>
@@ -349,6 +356,22 @@ export function WorkForm({ sections, initial }: Props) {
         <input
           value={form.buyUrl}
           onChange={(e) => update("buyUrl", e.target.value)}
+        />
+      </label>
+      <label>
+        Button label (optional — e.g. &quot;Listen on Bandcamp&quot;; overrides price)
+        <input
+          value={form.linkLabel}
+          onChange={(e) => update("linkLabel", e.target.value)}
+        />
+      </label>
+      <label>
+        Embed code (optional — Bandcamp/YouTube iframe HTML)
+        <textarea
+          rows={4}
+          value={form.embedCode}
+          onChange={(e) => update("embedCode", e.target.value)}
+          placeholder='<iframe src="…" …></iframe>'
         />
       </label>
       <label>

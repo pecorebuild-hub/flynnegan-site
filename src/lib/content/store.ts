@@ -12,6 +12,7 @@ import type {
   GuideProduct,
   RitualPack,
   SiteContent,
+  SiteId,
   SiteSection,
   SiteWork,
   SiteWorkImage,
@@ -28,6 +29,7 @@ type SeedFile = {
     title: string;
     sortOrder: number;
     showInNav: boolean;
+    site?: SiteId;
   }>;
   works: Array<{
     sectionSlug: string;
@@ -91,6 +93,7 @@ function seedToContent(seed: SeedFile): SiteContent {
     title: s.title,
     sortOrder: s.sortOrder,
     showInNav: s.showInNav,
+    site: s.site ?? "main",
   }));
 
   const sectionBySlug = new Map(sections.map((s) => [s.slug, s]));
@@ -121,6 +124,8 @@ function seedToContent(seed: SeedFile): SiteContent {
       year: w.year ?? null,
       price: w.price,
       buyUrl: w.buyUrl,
+      linkLabel: null,
+      embedCode: null,
       prodigiSku: w.prodigiSku ?? null,
       altLabel: w.altLabel ?? null,
       altDescription: w.altDescription ?? null,
@@ -142,8 +147,14 @@ function seedToContent(seed: SeedFile): SiteContent {
 function normalizeContent(content: SiteContent): SiteContent {
   return {
     ...content,
+    sections: (content.sections || []).map((section) => ({
+      ...section,
+      site: section.site ?? "main",
+    })),
     works: content.works.map((work) => ({
       ...work,
+      linkLabel: work.linkLabel ?? null,
+      embedCode: work.embedCode ?? null,
       longDescription: work.longDescription ?? null,
       edition: work.edition ?? null,
       year: work.year ?? null,
@@ -479,10 +490,10 @@ export async function writeContent(
   }
 }
 
-export async function getNavSections() {
+export async function getNavSections(site: SiteId = "main") {
   const content = await readContent();
   return content.sections
-    .filter((s) => s.showInNav)
+    .filter((s) => s.showInNav && (s.site ?? "main") === site)
     .sort((a, b) => a.sortOrder - b.sortOrder);
 }
 
@@ -509,10 +520,15 @@ export async function getAllWorks() {
 }
 
 /** Newest first by id (auto-increment on create). */
-export async function getLatestWorks(limit = 6) {
+export async function getLatestWorks(limit = 6, site?: SiteId) {
   const content = await readContent();
+  const siteBySlug = new Map(content.sections.map((s) => [s.slug, s.site ?? "main"]));
   return content.works
-    .filter((w) => w.published)
+    .filter(
+      (w) =>
+        w.published &&
+        (site === undefined || siteBySlug.get(w.sectionSlug) === site),
+    )
     .sort((a, b) => b.id - a.id)
     .slice(0, limit);
 }
@@ -530,6 +546,7 @@ export async function createSection(input: {
   title: string;
   slug?: string;
   showInNav?: boolean;
+  site?: SiteId;
 }) {
   const content = await readContent();
   const slug = input.slug || slugify(input.title);
@@ -542,6 +559,7 @@ export async function createSection(input: {
     title: input.title,
     sortOrder: content.sections.length + 1,
     showInNav: input.showInNav ?? true,
+    site: input.site ?? "main",
   };
   content.sections.push(section);
   await writeContent(content);
@@ -550,7 +568,9 @@ export async function createSection(input: {
 
 export async function updateSection(
   id: number,
-  patch: Partial<Pick<SiteSection, "title" | "slug" | "sortOrder" | "showInNav">>,
+  patch: Partial<
+    Pick<SiteSection, "title" | "slug" | "sortOrder" | "showInNav" | "site">
+  >,
 ) {
   const content = await readContent();
   const section = content.sections.find((s) => s.id === id);
@@ -584,6 +604,8 @@ export type WorkInput = {
   year?: string | null;
   price?: string | null;
   buyUrl?: string | null;
+  linkLabel?: string | null;
+  embedCode?: string | null;
   prodigiSku?: string | null;
   altLabel?: string | null;
   altDescription?: string | null;
@@ -631,6 +653,8 @@ export async function createWork(input: WorkInput) {
     year: input.year ?? null,
     price: input.price ?? null,
     buyUrl: input.buyUrl ?? null,
+    linkLabel: input.linkLabel ?? null,
+    embedCode: input.embedCode ?? null,
     prodigiSku: input.prodigiSku ?? null,
     altLabel: input.altLabel ?? null,
     altDescription: input.altDescription ?? null,
@@ -754,6 +778,8 @@ export async function createWorksBatch(input: {
       year: row.year ?? input.year ?? null,
       price: row.price || null,
       buyUrl: row.buyUrl || null,
+      linkLabel: null,
+      embedCode: null,
       prodigiSku: input.prodigiSku ?? null,
       altLabel: null,
       altDescription: null,

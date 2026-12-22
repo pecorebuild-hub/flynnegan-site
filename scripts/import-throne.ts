@@ -215,6 +215,7 @@ async function main() {
       title: "Prints",
       sortOrder: 1,
       showInNav: true,
+      site: "main" as const,
     },
     {
       id: 2,
@@ -222,6 +223,7 @@ async function main() {
       title: "Metal Plaques",
       sortOrder: 2,
       showInNav: true,
+      site: "main" as const,
     },
   ];
 
@@ -258,6 +260,8 @@ async function main() {
       year: "2026",
       price: String(Math.round(item.priceCents / 100)),
       buyUrl: `https://throne.com/flynnegan/item/${item.id}`,
+      linkLabel: null,
+      embedCode: null,
       prodigiSku: item.section === "metal-plaques" ? "MOU-DI-20X30" : null,
       altLabel: null,
       altDescription: null,
