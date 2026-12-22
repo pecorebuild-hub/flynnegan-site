@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { MusicShell } from "@/components/MusicShell";
-import { WorkBlock } from "@/components/WorkBlock";
+import { ReleaseBlock } from "@/components/ReleaseBlock";
 import {
   getNavSections,
   getSectionBySlug,
@@ -61,7 +61,7 @@ export default async function MusicWorkPage({ params }: Props) {
       tagline={MUSIC_SITE_TAGLINE}
     >
       <JsonLd data={musicReleaseJsonLd(work)} />
-      <WorkBlock work={work} sectionSlug={section.slug} />
+      <ReleaseBlock work={work} sectionSlug={section.slug} />
     </MusicShell>
   );
 }
