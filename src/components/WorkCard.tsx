@@ -7,6 +7,8 @@ import { workHasAltFormat } from "@/lib/types";
 
 type Props = {
   work: SiteWork;
+  /** When true, an embed replaces the cover image (music catalog). */
+  preferEmbed?: boolean;
 };
 
 function priceLabel(price: string | null) {
@@ -30,7 +32,7 @@ export function EmbedCode({ code }: { code: string | null }) {
   );
 }
 
-export function WorkCard({ work }: Props) {
+export function WorkCard({ work, preferEmbed = false }: Props) {
   const cover = [...work.images].sort((a, b) => a.sortOrder - b.sortOrder)[0];
   const href = `/${work.sectionSlug}/${work.slug}`;
   const altPrice = priceLabel(work.altPrice);
@@ -84,7 +86,7 @@ export function WorkCard({ work }: Props) {
         ) : null}
       </div>
 
-      {cover ? (
+      {cover && !(preferEmbed && work.embedCode) ? (
         <Link href={href} className="work-card-cover">
           <WorkImage
             src={cover.url}

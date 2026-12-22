@@ -55,7 +55,9 @@ export default async function MusicSectionPage({ params }: Props) {
       {works.length === 0 ? (
         <p style={{ color: "var(--muted)" }}>No releases in this section yet.</p>
       ) : (
-        works.map((work) => <WorkCard key={work.id} work={work} />)
+        works.map((work) => (
+          <WorkCard key={work.id} work={work} preferEmbed />
+        ))
       )}
     </MusicShell>
   );

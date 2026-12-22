@@ -16,4 +16,5 @@ export const RESERVED_SLUGS = new Set([
   "archetype",
   "bdsm-practice",
   "music",
+  "feedback",
 ]);

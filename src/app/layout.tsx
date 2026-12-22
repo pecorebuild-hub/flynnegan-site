@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
+import Script from "next/script";
 import "./globals.css";
 import AgeGateModal from "@/components/AgeGateModal";
 import { HostJsonLd } from "@/components/HostJsonLd";
+import { TallyFeedback } from "@/components/TallyFeedback";
 import { DEFAULT_FONT_VARIANT } from "@/lib/fonts";
 import {
   SITE_DESCRIPTION,
@@ -71,7 +73,12 @@ export default function RootLayout({
         <AgeGateModal />
         <HostJsonLd />
         {children}
+        <TallyFeedback />
         <Analytics />
+        <Script
+          src="https://tally.so/widgets/embed.js"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );
