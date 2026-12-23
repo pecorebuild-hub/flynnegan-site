@@ -28,6 +28,16 @@ export function MusicSideNav({
       </div>
 
       <nav className="nav-block" aria-label="Primary">
+        <div>
+          <Link
+            href="/blog"
+            className={activeSection === "blog" ? "active" : undefined}
+          >
+            Blog
+          </Link>
+          <br />
+        </div>
+
         <div className="nav-selected">
           <span className="nav-label">Releases</span>
           <br />
@@ -42,15 +52,6 @@ export function MusicSideNav({
               <br />
             </span>
           ))}
-          <span>
-            <Link
-              href="/blog"
-              className={activeSection === "blog" ? "active" : undefined}
-            >
-              [{sections.length + 1}] Blog
-            </Link>
-            <br />
-          </span>
         </div>
 
         <div>
