@@ -51,26 +51,30 @@ export default async function MusicBlogPage() {
         <p style={{ color: "var(--muted)" }}>No posts yet.</p>
       ) : (
         <div className="blog-list">
-          {posts.map((post) => (
+          {posts.map((post, index) => (
             <article key={post.id} className="blog-item">
-              <Link href={`/blog/${post.slug}`} className="blog-item-media">
-                {post.coverImage ? (
+              {post.coverImage ? (
+                <Link
+                  href={`/blog/${post.slug}`}
+                  className="blog-item-media"
+                >
                   <WorkImage
                     src={post.coverImage}
                     alt={post.title}
                     sizes="(max-width: 860px) 92vw, 30vw"
                     quality={70}
                   />
-                ) : (
-                  <div className="latest-placeholder" />
-                )}
-              </Link>
+                </Link>
+              ) : null}
               <div className="blog-item-meta">
                 <time className="blog-item-date" dateTime={post.date}>
                   {formatDate(post.date)}
                 </time>
-                <h2 className="work-title">
-                  <Link href={`/blog/${post.slug}`}>{post.title}</Link>
+                <h2 className="blog-item-title">
+                  <Link href={`/blog/${post.slug}`}>
+                    <span className="blog-item-index">[{index + 1}]</span>{" "}
+                    {post.title}
+                  </Link>
                 </h2>
                 <Link href={`/blog/${post.slug}`} className="latest-view">
                   [Read]
