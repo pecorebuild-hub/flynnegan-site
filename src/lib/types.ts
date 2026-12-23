@@ -55,6 +55,20 @@ export type SiteWork = {
   altImages: SiteWorkImage[];
 };
 
+export type SitePost = {
+  id: number;
+  slug: string;
+  title: string;
+  /** ISO timestamp, set automatically on create. */
+  date: string;
+  /** Markdown + inline HTML body. */
+  body: string;
+  coverImage: string | null;
+  buttonLabel: string | null;
+  buttonUrl: string | null;
+  published: boolean;
+};
+
 export type SiteSubscriber = {
   id?: number;
   email: string;
@@ -133,6 +147,7 @@ export type SiteContent = {
   rituals?: RitualPack[];
   cardDecks?: CardDeck[];
   edgingGames?: EdgingGame[];
+  posts?: SitePost[];
   site: {
     title: string;
     tagline: string;

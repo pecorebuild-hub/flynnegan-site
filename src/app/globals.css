@@ -1632,3 +1632,155 @@ button:active {
 *::-webkit-scrollbar-corner {
   background: transparent;
 }
+
+/* Blog (music site) */
+.blog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5rem;
+  margin-top: 1rem;
+}
+
+.blog-item {
+  display: block;
+}
+
+.blog-item-media {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  margin-bottom: 0.9rem;
+}
+
+.blog-item-media img {
+  width: 100%;
+  max-width: 34rem;
+  height: auto;
+  display: block;
+  background: #111;
+}
+
+.blog-item-date {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 420;
+  margin-bottom: 0.3rem;
+}
+
+.blog-item-meta .work-title {
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  margin: 0;
+}
+
+.blog-post-cover {
+  margin: 1.5rem 0 2rem;
+}
+
+.blog-post-cover img {
+  width: 100%;
+  max-width: 44rem;
+  height: auto;
+  display: block;
+  background: #111;
+}
+
+.blog-post-back {
+  margin-top: 3rem;
+}
+
+.blog-post-back a {
+  color: var(--soft);
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.blog-post-back a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.post-body {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.65;
+  font-weight: 420;
+  max-width: 44rem;
+  margin-top: 1.5rem;
+}
+
+.post-body p {
+  margin: 0 0 1.15rem;
+  white-space: pre-wrap;
+}
+
+.post-body h1,
+.post-body h2,
+.post-body h3,
+.post-body h4 {
+  font-family: var(--font-display);
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 2.2rem 0 0.8rem;
+}
+
+.post-body h1 { font-size: clamp(1.9rem, 3vw, 2.4rem); }
+.post-body h2 { font-size: clamp(1.6rem, 2.4vw, 2rem); }
+.post-body h3 { font-size: clamp(1.35rem, 2vw, 1.6rem); }
+.post-body h4 { font-size: clamp(1.15rem, 1.6vw, 1.3rem); }
+
+.post-body a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.post-body ul,
+.post-body ol {
+  margin: 0 0 1.15rem;
+  padding-left: 1.4rem;
+}
+
+.post-body li {
+  margin-bottom: 0.4rem;
+}
+
+.post-body blockquote {
+  margin: 0 0 1.15rem;
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--faint);
+  color: var(--soft);
+}
+
+.post-body pre {
+  background: #111;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  margin: 0 0 1.15rem;
+}
+
+.post-body code {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 0.9em;
+}
+
+.post-body p code,
+.post-body li code {
+  background: #111;
+  padding: 0.1em 0.35em;
+}
+
+.post-body img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 0 1.15rem;
+  background: #111;
+}
+
+.post-body hr {
+  border: 0;
+  border-top: 1px solid var(--faint);
+  margin: 2rem 0;
+}

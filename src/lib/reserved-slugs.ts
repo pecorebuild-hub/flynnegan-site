@@ -17,4 +17,5 @@ export const RESERVED_SLUGS = new Set([
   "bdsm-practice",
   "music",
   "feedback",
+  "blog",
 ]);

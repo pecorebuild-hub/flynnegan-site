@@ -12,6 +12,7 @@ import type {
   GuideProduct,
   RitualPack,
   SiteContent,
+  SitePost,
   SiteId,
   SiteSection,
   SiteWork,
@@ -167,6 +168,7 @@ function normalizeContent(content: SiteContent): SiteContent {
       altProdigiSku: work.altProdigiSku ?? null,
       altImages: work.altImages || [],
     })),
+    posts: content.posts ?? [],
   };
 }
 
@@ -802,6 +804,123 @@ export async function createWorksBatch(input: {
 
   await writeContent(content);
   return created;
+}
+
+export type PostInput = {
+  title: string;
+  slug?: string;
+  body?: string | null;
+  coverImage?: string | null;
+  buttonLabel?: string | null;
+  buttonUrl?: string | null;
+  published?: boolean;
+};
+
+function uniquePostSlug(content: SiteContent, base: string): string {
+  const existing = new Set((content.posts || []).map((p) => p.slug));
+  if (!existing.has(base)) return base;
+  let i = 2;
+  while (existing.has(`${base}-${i}`)) i += 1;
+  return `${base}-${i}`;
+}
+
+export async function getPosts(): Promise<SitePost[]> {
+  const content = await readContent();
+  return [...(content.posts || [])];
+}
+
+/** Newest first by date, then id. */
+export async function getPublishedPosts(): Promise<SitePost[]> {
+  const posts = await getPosts();
+  return posts
+    .filter((p) => p.published)
+    .sort(
+      (a, b) =>
+        new Date(b.date).getTime() - new Date(a.date).getTime() || b.id - a.id,
+    );
+}
+
+export async function getPostBySlug(slug: string): Promise<SitePost | null> {
+  const content = await readContent();
+  return (
+    (content.posts || []).find((p) => p.slug === slug && p.published) ?? null
+  );
+}
+
+export async function createPost(input: PostInput): Promise<SitePost> {
+  const content = await readContent();
+  const posts = content.posts || [];
+  const slug = uniquePostSlug(
+    content,
+    input.slug?.trim() || slugify(input.title),
+  );
+  const post: SitePost = {
+    id: nextId(posts),
+    slug,
+    title: input.title.trim(),
+    date: new Date().toISOString(),
+    body: input.body ?? "",
+    coverImage: input.coverImage ?? null,
+    buttonLabel: input.buttonLabel ?? null,
+    buttonUrl: input.buttonUrl ?? null,
+    published: input.published ?? true,
+  };
+  content.posts = [...posts, post];
+  await writeContent(content);
+  return post;
+}
+
+export async function updatePost(
+  id: number,
+  patch: Partial<PostInput>,
+): Promise<SitePost | null> {
+  const content = await readContent();
+  const posts = content.posts || [];
+  const idx = posts.findIndex((p) => p.id === id);
+  if (idx === -1) return null;
+  const current = posts[idx];
+  let nextSlug = current.slug;
+  if (patch.slug !== undefined && patch.slug.trim()) {
+    const base = patch.slug.trim();
+    const taken = new Set(
+      posts.filter((p) => p.id !== id).map((p) => p.slug),
+    );
+    nextSlug = base;
+    if (taken.has(nextSlug)) {
+      let i = 2;
+      while (taken.has(`${base}-${i}`)) i += 1;
+      nextSlug = `${base}-${i}`;
+    }
+  }
+  const updated: SitePost = {
+    ...current,
+    slug: nextSlug,
+    ...(patch.title !== undefined ? { title: patch.title.trim() } : {}),
+    ...(patch.body !== undefined ? { body: patch.body ?? "" } : {}),
+    ...(patch.coverImage !== undefined
+      ? { coverImage: patch.coverImage }
+      : {}),
+    ...(patch.buttonLabel !== undefined
+      ? { buttonLabel: patch.buttonLabel }
+      : {}),
+    ...(patch.buttonUrl !== undefined ? { buttonUrl: patch.buttonUrl } : {}),
+    ...(patch.published !== undefined
+      ? { published: patch.published }
+      : {}),
+  };
+  content.posts = posts.map((p, i) => (i === idx ? updated : p));
+  await writeContent(content);
+  return updated;
+}
+
+export async function deletePost(id: number): Promise<boolean> {
+  const content = await readContent();
+  const posts = content.posts || [];
+  const next = posts.filter((p) => p.id !== id);
+  if (next.length === posts.length) return false;
+  content.posts = next;
+  await writeContent(content);
+  return true;
 }
 
 export async function getGuides(): Promise<GuideProduct[]> {

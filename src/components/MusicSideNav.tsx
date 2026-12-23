@@ -42,6 +42,15 @@ export function MusicSideNav({
               <br />
             </span>
           ))}
+          <span>
+            <Link
+              href="/blog"
+              className={activeSection === "blog" ? "active" : undefined}
+            >
+              [{sections.length + 1}] Blog
+            </Link>
+            <br />
+          </span>
         </div>
 
         <div>
