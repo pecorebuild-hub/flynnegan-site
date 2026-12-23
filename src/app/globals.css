@@ -1739,19 +1739,25 @@ button:active {
 .post-body ul,
 .post-body ol {
   margin: 0 0 1.15rem;
-  padding-left: 1.4rem;
-}
-
-.post-body ul {
-  list-style: disc;
-}
-
-.post-body ol {
-  list-style: decimal;
+  padding-left: 0;
+  list-style: none;
+  counter-reset: post-list;
+  font-size: 1rem;
 }
 
 .post-body li {
+  position: relative;
+  padding-left: 2rem;
   margin-bottom: 0.4rem;
+  counter-increment: post-list;
+}
+
+.post-body li::before {
+  content: "[" counter(post-list) "]";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--muted);
 }
 
 .post-body blockquote {
