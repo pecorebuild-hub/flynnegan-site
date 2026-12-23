@@ -131,11 +131,11 @@ export function InformationContent() {
         <p>
           Bandcamp → 
           <a
-            href="https://falseequavalence.bandcamp.com"
+            href="https://falseequivalence.bandcamp.com"
             target="_blank"
             rel="noreferrer"
           >
-            https://falseequavalence.bandcamp.com
+            https://falseequivalence.bandcamp.com
           </a>
         </p>
         <p>YouTube → 
