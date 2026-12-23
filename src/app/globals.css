@@ -1639,12 +1639,10 @@ button:active {
   flex-direction: column;
   gap: 2.25rem;
   margin-top: 1rem;
-  counter-reset: blog-item;
 }
 
 .blog-item {
   display: block;
-  counter-increment: blog-item;
 }
 
 .blog-item-media {
@@ -1668,21 +1666,6 @@ button:active {
   font-size: 0.9rem;
   font-weight: 420;
   margin-bottom: 0.3rem;
-}
-
-.blog-item-meta {
-  position: relative;
-  padding-left: 2.4rem;
-}
-
-.blog-item-meta::before {
-  content: "[" counter(blog-item) "]";
-  position: absolute;
-  left: 0;
-  top: 0.1rem;
-  color: var(--muted);
-  font-size: 0.85rem;
-  font-weight: 420;
 }
 
 .blog-item-meta .work-title {
@@ -1757,6 +1740,14 @@ button:active {
 .post-body ol {
   margin: 0 0 1.15rem;
   padding-left: 1.4rem;
+}
+
+.post-body ul {
+  list-style: disc;
+}
+
+.post-body ol {
+  list-style: decimal;
 }
 
 .post-body li {
