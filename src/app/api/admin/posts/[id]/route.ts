@@ -13,20 +13,29 @@ export async function PATCH(request: Request, context: Ctx) {
   const { id } = await context.params;
   const body = await request.json();
 
+  const nullable = (value: unknown) =>
+    value === null || value === undefined
+      ? null
+      : String(value).trim() || null;
+
   const updated = await updatePost(Number(id), {
-    ...(body.title !== undefined
+    ...(body.title !== undefined && body.title !== null
       ? { title: String(body.title).trim() }
       : {}),
-    ...(body.slug !== undefined ? { slug: String(body.slug).trim() } : {}),
-    ...(body.body !== undefined ? { body: String(body.body) } : {}),
+    ...(body.slug !== undefined && body.slug !== null
+      ? { slug: String(body.slug).trim() }
+      : {}),
+    ...(body.body !== undefined && body.body !== null
+      ? { body: String(body.body) }
+      : {}),
     ...(body.coverImage !== undefined
-      ? { coverImage: String(body.coverImage).trim() || null }
+      ? { coverImage: nullable(body.coverImage) }
       : {}),
     ...(body.buttonLabel !== undefined
-      ? { buttonLabel: String(body.buttonLabel).trim() || null }
+      ? { buttonLabel: nullable(body.buttonLabel) }
       : {}),
     ...(body.buttonUrl !== undefined
-      ? { buttonUrl: String(body.buttonUrl).trim() || null }
+      ? { buttonUrl: nullable(body.buttonUrl) }
       : {}),
     ...(typeof body.published === "boolean"
       ? { published: body.published }

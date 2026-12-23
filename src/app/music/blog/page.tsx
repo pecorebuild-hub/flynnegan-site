@@ -51,15 +51,20 @@ export default async function MusicBlogPage() {
         <p style={{ color: "var(--muted)" }}>No posts yet.</p>
       ) : (
         <div className="blog-list">
-          {posts.map((post, index) => (
+          {posts.map((post) => {
+            const cover =
+              post.coverImage && post.coverImage !== "null"
+                ? post.coverImage
+                : null;
+            return (
             <article key={post.id} className="blog-item">
-              {post.coverImage ? (
+              {cover ? (
                 <Link
                   href={`/blog/${post.slug}`}
                   className="blog-item-media"
                 >
                   <WorkImage
-                    src={post.coverImage}
+                    src={cover}
                     alt={post.title}
                     sizes="(max-width: 860px) 92vw, 30vw"
                     quality={70}
@@ -70,18 +75,16 @@ export default async function MusicBlogPage() {
                 <time className="blog-item-date" dateTime={post.date}>
                   {formatDate(post.date)}
                 </time>
-                <h2 className="blog-item-title">
-                  <Link href={`/blog/${post.slug}`}>
-                    <span className="blog-item-index">[{index + 1}]</span>{" "}
-                    {post.title}
-                  </Link>
+                <h2 className="work-title">
+                  <Link href={`/blog/${post.slug}`}>{post.title}</Link>
                 </h2>
                 <Link href={`/blog/${post.slug}`} className="latest-view">
                   [Read]
                 </Link>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       )}
     </MusicShell>

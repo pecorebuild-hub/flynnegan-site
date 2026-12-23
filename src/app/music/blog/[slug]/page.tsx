@@ -57,6 +57,8 @@ export default async function MusicBlogPostPage({ params }: Props) {
   if (!post) notFound();
 
   const bodyHtml = renderPostBody(post.body);
+  const coverImage =
+    post.coverImage && post.coverImage !== "null" ? post.coverImage : null;
 
   return (
     <MusicShell
@@ -79,10 +81,10 @@ export default async function MusicBlogPostPage({ params }: Props) {
           </time>
         </div>
 
-        {post.coverImage ? (
+        {coverImage ? (
           <div className="blog-post-cover">
             <WorkImage
-              src={post.coverImage}
+              src={coverImage}
               alt={post.title}
               sizes="(max-width: 860px) 92vw, 60vw"
               quality={80}
@@ -97,7 +99,10 @@ export default async function MusicBlogPostPage({ params }: Props) {
           />
         ) : null}
 
-        {post.buttonLabel && post.buttonUrl ? (
+        {post.buttonLabel &&
+        post.buttonLabel !== "null" &&
+        post.buttonUrl &&
+        post.buttonUrl !== "null" ? (
           <a
             className="buy-button"
             href={post.buttonUrl}
